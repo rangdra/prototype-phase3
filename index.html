@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 3 Prototype - Form Builder &amp; Package Master | AIDO Klinika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aido-navy: #12205F;
+    --aido-navy-2: #1A2B75;
+    --aido-navy-soft: #EEF0F8;
+    --aido-green: #1FBE7C;
+    --aido-green-2: #17A76B;
+    --aido-green-soft: #E4F7EE;
+    --siloam-gold: #D4A544;
+    --siloam-gold-soft: #FAF2DC;
+
+    --bg: #F8FAFC;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F1F4F9;
+    --ink: #0F172A;
+    --ink-2: #475569;
+    --ink-3: #94A3B8;
+    --ink-4: #CBD5E1;
+    --line: #E5E9F0;
+    --line-2: #D8DEE9;
+
+    --green: #1FBE7C;
+    --green-soft: #E4F7EE;
+    --amber: #E8A63A;
+    --amber-soft: #FCF2DF;
+    --orange: #F97316;
+    --orange-soft: #FEE9D6;
+    --red: #E04B4B;
+    --red-soft: #FCE4E4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ APP SHELL ============ */
+  .app { min-height: 100vh; display: grid; grid-template-columns: 280px 1fr; }
+
+  .sidebar {
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 24px 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    padding: 0 8px 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sidebar-logo .logo-mark {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--aido-navy) 0%, var(--aido-green) 100%);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+  .sidebar-logo .logo-text {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    color: var(--aido-navy);
+    font-size: 15px;
+    letter-spacing: -0.015em;
+  }
+  .sidebar-logo .logo-text small { display: block; color: var(--ink-3); font-size: 9px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 1px; }
+
+  .client-block {
+    padding: 12px;
+    background: linear-gradient(135deg, var(--aido-navy-soft) 0%, #F5F7FC 100%);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .client-label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--ink-3); font-weight: 600; margin-bottom: 6px;
+  }
+  .client-name {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    color: var(--aido-navy);
+    font-size: 13px;
+  }
+  .client-info {
+    font-size: 10px; color: var(--ink-2); margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .nav-label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--ink-3); margin: 14px 10px 8px; font-weight: 600;
+  }
+
+  .nav-item {
+    padding: 9px 12px; border-radius: 8px;
+    font-size: 13px; cursor: pointer; color: var(--ink-2);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.15s; margin-bottom: 2px; font-weight: 500;
+  }
+  .nav-item:hover { background: var(--bg-subtle); color: var(--aido-navy); }
+  .nav-item.active { background: var(--aido-navy); color: #fff; }
+  .nav-item .count {
+    font-size: 10px; color: var(--ink-3);
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px;
+  }
+  .nav-item.active .count { color: var(--aido-navy); background: var(--aido-green); }
+
+  .nav-divider { height: 1px; background: var(--line); margin: 14px 10px; }
+
+  .user-card {
+    margin-top: auto;
+    padding: 12px;
+    background: var(--bg-subtle);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--aido-navy) 0%, var(--aido-green) 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 12px; margin-bottom: 8px;
+  }
+  .user-role {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--aido-green-2); font-weight: 700; margin-bottom: 2px;
+  }
+  .user-name { font-size: 12px; color: var(--ink); font-weight: 600; }
+  .user-email { font-size: 10px; color: var(--ink-3); margin-top: 1px; }
+
+  /* ============ MAIN ============ */
+  .main { padding: 0; overflow-x: hidden; min-width: 0; }
+
+  .topbar {
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(248,250,252,0.85);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(10px);
+  }
+  .breadcrumb {
+    font-size: 12px; color: var(--ink-3);
+    letter-spacing: 0.02em; font-weight: 500;
+  }
+  .breadcrumb a { color: var(--ink-2); cursor: pointer; text-decoration: none; transition: color 0.15s; }
+  .breadcrumb a:hover { color: var(--aido-navy); }
+  .breadcrumb .sep { margin: 0 8px; color: var(--ink-4); }
+  .breadcrumb .current { color: var(--aido-navy); font-weight: 600; }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .topbar-pill {
+    background: var(--aido-navy-soft); color: var(--aido-navy);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    padding: 5px 10px; border-radius: 14px;
+    border: 1px solid rgba(18,32,95,0.15);
+  }
+
+  .content { padding: 24px 32px 60px; }
+
+  .page-header {
+    margin-bottom: 22px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .page-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 26px; font-weight: 600;
+    letter-spacing: -0.025em; color: var(--aido-navy);
+    line-height: 1.15;
+  }
+  .page-subtitle {
+    font-size: 13px; color: var(--ink-3);
+    margin-top: 4px; font-weight: 400;
+  }
+
+  /* ============ KPI STRIP ============ */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(18,32,95,0.04);
+  }
+  .kpi { padding: 16px 18px; border-right: 1px solid var(--line); }
+  .kpi:last-child { border-right: none; }
+  .kpi-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); margin-bottom: 8px; font-weight: 700;
+  }
+  .kpi-value {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px; font-weight: 600;
+    letter-spacing: -0.025em; color: var(--aido-navy);
+    line-height: 1; margin-bottom: 4px;
+  }
+  .kpi-value.mono { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; }
+  .kpi-meta { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+  .kpi-meta strong { color: var(--ink-2); font-weight: 600; }
+
+  /* ============ INFO BANNER ============ */
+  .info-banner {
+    background: var(--aido-navy-soft);
+    border: 1px solid rgba(18,32,95,0.12);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 12.5px;
+    color: var(--aido-navy);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .info-banner .info-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--aido-navy); flex-shrink: 0;
+  }
+  .info-banner code {
+    background: rgba(18,32,95,0.08); padding: 2px 6px; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  }
+
+  /* ============ TAB BAR ============ */
+  .tab-bar {
+    display: flex; gap: 4px; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 4px; margin-bottom: 18px;
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 16px; font-size: 12.5px;
+    border: none; background: transparent; cursor: pointer;
+    border-radius: 7px; color: var(--ink-2);
+    font-family: inherit; font-weight: 500;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .tab-btn:hover { background: var(--bg-subtle); }
+  .tab-btn.active { background: var(--aido-navy); color: #fff; }
+
+  /* ============ TEMPLATE PICKER (in-page) ============ */
+  .template-picker-card {
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(18,32,95,0.04);
+    margin-bottom: 18px;
+  }
+  .template-picker-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; margin-bottom: 12px;
+  }
+  .template-picker-sub {
+    font-size: 11.5px; color: var(--ink-3); font-weight: 400;
+    max-width: 760px; line-height: 1.5;
+  }
+  .template-picker-count {
+    flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    background: var(--aido-navy-soft); color: var(--aido-navy);
+    padding: 4px 10px; border-radius: 12px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border: 1px solid rgba(18,32,95,0.15);
+  }
+  .template-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .tpl-chip {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 9px 12px;
+    background: #fff; border: 1px solid var(--line-2);
+    border-radius: 10px; cursor: pointer;
+    color: var(--ink-2); font-size: 12.5px; font-weight: 500;
+    transition: all 0.15s; min-width: 0;
+  }
+  .tpl-chip:hover {
+    border-color: var(--aido-navy); color: var(--aido-navy);
+    background: var(--aido-navy-soft);
+  }
+  .tpl-chip.active {
+    background: var(--aido-navy); color: #fff;
+    border-color: var(--aido-navy);
+    box-shadow: 0 4px 10px rgba(18,32,95,0.18);
+  }
+  .tpl-chip .tpl-name {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    flex: 1; min-width: 0;
+  }
+  .tpl-chip .tpl-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    background: var(--bg-subtle); color: var(--ink-3);
+    padding: 2px 7px; border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .tpl-chip:hover .tpl-count {
+    background: rgba(18,32,95,0.1); color: var(--aido-navy);
+  }
+  .tpl-chip.active .tpl-count {
+    background: var(--aido-green); color: var(--aido-navy);
+  }
+
+  /* ============ FORM LANGUAGE STRIP ============ */
+  .form-lang-card {
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(18,32,95,0.04);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 18px;
+    flex-wrap: wrap;
+  }
+  .form-lang-meta {
+    flex-shrink: 0; display: flex; flex-direction: column; gap: 2px;
+    min-width: 200px;
+  }
+  .form-lang-meta .lbl {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); font-weight: 700;
+  }
+  .form-lang-meta .sub {
+    font-size: 11.5px; color: var(--ink-3); font-weight: 400;
+  }
+  .form-lang-tabs {
+    display: flex; gap: 6px; flex: 1; flex-wrap: wrap;
+  }
+  .form-lang-tab {
+    padding: 8px 12px;
+    background: #fff; border: 1px solid var(--line-2);
+    border-radius: 10px; cursor: pointer;
+    color: var(--ink-2); font-size: 12.5px; font-weight: 500;
+    font-family: inherit;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.15s;
+  }
+  .form-lang-tab:hover { border-color: var(--aido-navy); color: var(--aido-navy); }
+  .form-lang-tab.active {
+    background: var(--aido-navy); color: #fff; border-color: var(--aido-navy);
+    box-shadow: 0 4px 10px rgba(18,32,95,0.18);
+  }
+  .form-lang-tab .lt-name { font-weight: 600; }
+  .form-lang-tab .lt-source {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; padding: 2px 6px; border-radius: 6px;
+    background: var(--siloam-gold-soft); color: #8A6A1F;
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    border: 1px solid rgba(212,165,68,0.3);
+  }
+  .form-lang-tab.active .lt-source {
+    background: var(--siloam-gold); color: #fff; border-color: var(--siloam-gold);
+  }
+  .form-lang-tab .lt-cov {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 2px 7px; border-radius: 8px;
+    background: var(--bg-subtle); color: var(--ink-3); font-weight: 700;
+  }
+  .form-lang-tab.active .lt-cov { background: rgba(255,255,255,0.18); color: #fff; }
+  .form-lang-tab .lt-cov.full { background: var(--green-soft); color: var(--aido-green-2); }
+  .form-lang-tab .lt-cov.partial { background: var(--amber-soft); color: #A67420; }
+  .form-lang-tab .lt-cov.empty { background: var(--red-soft); color: var(--red); }
+  .form-lang-tab.active .lt-cov.full,
+  .form-lang-tab.active .lt-cov.partial,
+  .form-lang-tab.active .lt-cov.empty { background: rgba(255,255,255,0.22); color: #fff; }
+
+  /* Translation editor styles */
+  .i18n-banner {
+    background: var(--siloam-gold-soft);
+    border: 1px solid rgba(212,165,68,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #6B5215;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .i18n-banner strong { color: #4A3A0E; }
+  .source-ref {
+    font-size: 11px; color: var(--ink-3);
+    background: var(--bg-subtle);
+    border-left: 2px solid var(--ink-4);
+    padding: 5px 9px; margin-bottom: 5px;
+    border-radius: 0 4px 4px 0;
+    font-style: italic;
+  }
+  .source-ref strong { color: var(--ink-2); font-style: normal; font-weight: 600; }
+  .opt-trans-row {
+    display: grid; grid-template-columns: 1fr 90px;
+    gap: 8px; align-items: start; padding: 6px 0;
+    border-bottom: 1px dashed var(--line-2);
+  }
+  .opt-trans-row:last-child { border-bottom: none; }
+  .opt-trans-row .opt-ref {
+    grid-column: 1 / 3;
+    font-size: 11px; color: var(--ink-3);
+    margin-bottom: 3px; font-style: italic;
+  }
+  .opt-trans-row .score-locked {
+    text-align: center; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; padding: 7px 0;
+    background: var(--bg-subtle); color: var(--ink-2);
+    border-radius: 5px; font-weight: 600;
+    border: 1px solid var(--line);
+  }
+  .untranslated-mark {
+    display: inline-block;
+    background: var(--amber-soft); color: #A67420;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; padding: 1px 6px; border-radius: 4px;
+    margin-left: 6px; font-weight: 700; letter-spacing: 0.05em;
+    border: 1px solid rgba(232,166,58,0.3);
+  }
+
+  /* ============ CARDS ============ */
+  .card {
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px;
+    box-shadow: 0 1px 3px rgba(18,32,95,0.04);
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Sora', sans-serif; font-size: 15px;
+    font-weight: 600; color: var(--aido-navy);
+    letter-spacing: -0.015em;
+  }
+  .card-subtitle { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-weight: 400; }
+  .card-section-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); font-weight: 700; margin-bottom: 10px;
+  }
+
+  /* ============ GRIDS ============ */
+  .grid-2 { display: grid; grid-template-columns: 340px 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-sim { display: grid; grid-template-columns: 320px 1fr 340px; gap: 16px; }
+
+  /* ============ ROWS / LIST ITEMS ============ */
+  .row-list {
+    max-height: 620px; overflow-y: auto;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #fff;
+  }
+  .row-item {
+    padding: 10px 14px; border-bottom: 1px solid var(--line);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .row-item:hover { background: var(--bg-subtle); }
+  .row-item:last-child { border-bottom: none; }
+  .row-item.active {
+    background: var(--aido-navy-soft);
+    border-left: 3px solid var(--aido-navy); padding-left: 11px;
+  }
+  .row-item .r-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--ink-3);
+    font-weight: 600; margin-bottom: 2px;
+  }
+  .row-item .r-text { font-size: 13px; color: var(--ink); font-weight: 500; }
+  .row-item .r-meta { font-size: 10px; color: var(--ink-3); margin-top: 5px; display: flex; gap: 5px; flex-wrap: wrap; }
+
+  /* ============ BADGES ============ */
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    font-size: 10px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .badge-scored { background: var(--aido-navy-soft); color: var(--aido-navy); border: 1px solid rgba(18,32,95,0.18); }
+  .badge-info { background: var(--bg-subtle); color: var(--ink-2); border: 1px solid var(--line); }
+  .badge-reverse { background: var(--siloam-gold-soft); color: #8A6A1F; border: 1px solid rgba(212,165,68,0.3); }
+  .badge-subscale { background: var(--aido-green-soft); color: var(--aido-green-2); border: 1px solid rgba(31,190,124,0.25); }
+
+  .status-pill {
+    display: inline-block; padding: 3px 9px; border-radius: 12px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .status-green { background: var(--green-soft); color: var(--aido-green-2); }
+  .status-amber { background: var(--amber-soft); color: #A67420; }
+  .status-red   { background: var(--red-soft);   color: var(--red); }
+
+  /* Severity pills (clinical bands) */
+  .sev-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .sev-1 { background: var(--green-soft); color: var(--aido-green-2); border: 1px solid rgba(31,190,124,0.25); }
+  .sev-2 { background: var(--amber-soft); color: #A67420; border: 1px solid rgba(232,166,58,0.25); }
+  .sev-3 { background: var(--orange-soft); color: #B5470F; border: 1px solid rgba(249,115,22,0.25); }
+  .sev-4 { background: var(--red-soft); color: var(--red); border: 1px solid rgba(224,75,75,0.25); }
+  .sev-5 { background: var(--aido-navy); color: #fff; border: 1px solid var(--aido-navy); }
+
+  /* ============ FORM FIELDS ============ */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 700;
+    color: var(--ink-2); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--line-2); border-radius: 8px;
+    font-size: 13px; font-family: inherit;
+    background: #fff; color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--aido-navy);
+    box-shadow: 0 0 0 3px rgba(18,32,95,0.1);
+  }
+  .field textarea {
+    resize: vertical; min-height: 70px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .field textarea.prose { font-family: inherit; font-size: 13px; }
+
+  .toggle { display: flex; align-items: center; gap: 10px; }
+  .toggle input {
+    width: 36px; height: 20px; appearance: none;
+    background: var(--ink-4); border-radius: 10px;
+    position: relative; cursor: pointer; transition: background 0.2s;
+  }
+  .toggle input:checked { background: var(--aido-green); }
+  .toggle input::before {
+    content: ''; position: absolute; width: 16px; height: 16px;
+    background: #fff; border-radius: 50%; top: 2px; left: 2px;
+    transition: left 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .toggle input:checked::before { left: 18px; }
+  .toggle label { margin: 0; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; color: var(--ink); }
+
+  .options-list {
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; background: var(--bg-subtle);
+  }
+  .option-row {
+    display: grid; grid-template-columns: 1fr 90px;
+    gap: 8px; align-items: center; padding: 5px 0;
+    border-bottom: 1px dashed var(--line-2);
+  }
+  .option-row:last-child { border-bottom: none; }
+  .option-row input { background: #fff; }
+
+  .help-text { font-size: 11px; color: var(--ink-3); margin-top: 5px; }
+  .help-text code {
+    background: var(--bg-subtle); padding: 1px 5px; border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  }
+
+  /* ============ BUTTONS ============ */
+  .btn {
+    padding: 8px 14px; font-size: 12.5px;
+    border: 1px solid var(--line-2); background: #fff;
+    border-radius: 8px; cursor: pointer; color: var(--ink);
+    font-family: inherit; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--aido-navy); color: var(--aido-navy); }
+  .btn-primary { background: var(--aido-green); color: #fff; border-color: var(--aido-green); }
+  .btn-primary:hover { background: var(--aido-green-2); color: #fff; border-color: var(--aido-green-2); }
+  .btn-navy { background: var(--aido-navy); color: #fff; border-color: var(--aido-navy); }
+  .btn-navy:hover { background: var(--aido-navy-2); color: #fff; border-color: var(--aido-navy-2); }
+  .btn-danger { background: var(--red-soft); color: var(--red); border-color: rgba(224,75,75,0.25); }
+  .btn-danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+  .btn-icon { width: 28px; height: 28px; padding: 0; justify-content: center; }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+  .toolbar-row { display: flex; gap: 8px; align-items: center; }
+
+  /* ============ TABLES ============ */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; padding: 11px 12px;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-3); font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-subtle);
+  }
+  tbody td {
+    padding: 10px 12px; border-bottom: 1px solid var(--line);
+    color: var(--ink); vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td input, tbody td select {
+    background: #fff; border: 1px solid var(--line-2);
+    border-radius: 6px; padding: 5px 8px; font-size: 12px;
+    font-family: inherit; color: var(--ink);
+  }
+  tbody td input:focus, tbody td select:focus {
+    outline: none; border-color: var(--aido-navy);
+    box-shadow: 0 0 0 2px rgba(18,32,95,0.1);
+  }
+
+  /* ============ COMPUTATION STEPS ============ */
+  .step {
+    background: #fff; border: 1px solid var(--line);
+    border-left: 3px solid var(--aido-green);
+    padding: 12px 14px; margin-bottom: 10px;
+    border-radius: 8px;
+  }
+  .step-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600; font-size: 12.5px;
+    color: var(--aido-navy); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .step-title .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--aido-navy-soft); color: var(--aido-navy);
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 700;
+  }
+  .step pre {
+    font-size: 11.5px; color: var(--ink-2);
+    white-space: pre-wrap;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.55;
+  }
+
+  /* ============ RESULT CARDS ============ */
+  .result-card {
+    padding: 14px; border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line); background: #fff;
+  }
+  .result-card.matched {
+    border-color: rgba(18,32,95,0.2);
+    background: linear-gradient(180deg, var(--aido-navy-soft) 0%, #fff 70%);
+  }
+  .result-card .r-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); font-weight: 700; margin-bottom: 6px;
+  }
+  .result-card .r-score {
+    font-family: 'Sora', sans-serif;
+    font-size: 30px; font-weight: 600;
+    color: var(--aido-navy); letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  .result-card .r-band-line { margin-top: 10px; }
+  .result-card .r-text { margin-top: 8px; font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+
+  /* ============ PRESETS ============ */
+  .preset-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .preset-chip {
+    padding: 5px 11px; background: #fff;
+    border: 1px solid var(--line-2);
+    border-radius: 14px; font-size: 11px;
+    cursor: pointer; color: var(--ink-2);
+    font-weight: 500; transition: all 0.15s;
+  }
+  .preset-chip:hover { background: var(--aido-navy); color: #fff; border-color: var(--aido-navy); }
+
+  /* ============ PACKAGE / DRAGGABLE ============ */
+  .package-card {
+    padding: 14px; border: 1px solid var(--line);
+    border-radius: 10px; margin-bottom: 10px;
+    cursor: pointer; transition: all 0.15s; background: #fff;
+  }
+  .package-card:hover {
+    border-color: var(--aido-navy);
+    box-shadow: 0 4px 12px rgba(18,32,95,0.08);
+  }
+  .package-card.active {
+    border-color: var(--aido-navy);
+    background: var(--aido-navy-soft);
+  }
+  .package-card .pkg-name {
+    font-family: 'Sora', sans-serif; font-weight: 600;
+    color: var(--aido-navy); margin-bottom: 4px; font-size: 14px;
+  }
+  .package-card .pkg-desc { font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
+  .package-card .pkg-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .draggable {
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 6px;
+    cursor: move; display: flex; align-items: center; gap: 10px;
+    transition: all 0.15s;
+  }
+  .draggable:hover { border-color: var(--aido-navy); }
+  .draggable.dragging { opacity: 0.5; }
+  .drag-handle { color: var(--ink-3); cursor: grab; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .drag-num {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--aido-navy-soft); color: var(--aido-navy);
+    width: 24px; height: 24px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .form-pool-item {
+    padding: 10px 12px; background: var(--bg-subtle);
+    border: 1px dashed var(--line-2); border-radius: 8px;
+    margin-bottom: 6px; cursor: pointer; transition: all 0.15s;
+  }
+  .form-pool-item:hover { background: var(--aido-navy-soft); border-style: solid; border-color: var(--aido-navy); }
+
+  /* ============ LANG TABS ============ */
+  .lang-tab-row {
+    display: flex; gap: 4px; align-items: center;
+    border-bottom: 2px solid var(--line); margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .lang-tab {
+    padding: 9px 14px; background: none; border: none;
+    cursor: pointer; font-size: 12.5px; color: var(--ink-2);
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    font-family: inherit; font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .lang-tab.active { color: var(--aido-navy); border-bottom-color: var(--aido-navy); font-weight: 600; }
+  .lang-tab .status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; padding: 1px 6px; border-radius: 8px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .lang-tab .status.published { background: var(--green-soft); color: var(--aido-green-2); }
+  .lang-tab .status.draft { background: var(--amber-soft); color: #A67420; }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--aido-navy); color: #fff;
+    padding: 12px 18px; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(18,32,95,0.25);
+    font-size: 13px; font-weight: 500;
+    animation: slideIn 0.2s;
+    border-left: 3px solid var(--aido-green);
+  }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* ============ SCROLLBAR ============ */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+  @media (max-width: 1280px) {
+    .grid-sim { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+    .kpi:nth-child(3) { border-right: none; }
+    .kpi { border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">A</div>
+      <div class="logo-text">AIDO Klinika<small>MCU Phase 3</small></div>
+    </div>
+
+    <div class="client-block">
+      <div class="client-label">Client</div>
+      <div class="client-name">Siloam MCU - Occupational Health</div>
+      <div class="client-info">env: prototype / build 0.3</div>
+    </div>
+
+    <div class="nav-label">Workspace</div>
+    <div class="nav-item active" data-mode="builder" onclick="switchMode('builder')">
+      <span>Form Builder</span>
+      <span class="count" id="navBuilderCount">11</span>
+    </div>
+    <div class="nav-item" data-mode="package" onclick="switchMode('package')">
+      <span>Package Master</span>
+      <span class="count" id="navPackageCount">3</span>
+    </div>
+
+    <div class="user-card">
+      <div class="user-avatar">DR</div>
+      <div class="user-role">Form Designer</div>
+      <div class="user-name">dr. Renata Hadi</div>
+      <div class="user-email">renata.h@aidoklinika.id</div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <div class="topbar">
+      <div class="breadcrumb">
+        <a>AIDO Klinika</a><span class="sep">/</span>
+        <a>MCU Configuration</a><span class="sep">/</span>
+        <span class="current" id="bcCurrent">Form Builder</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-pill">Phase 3 Prototype</span>
+        <button class="btn">Preview Patient Portal</button>
+        <button class="btn btn-primary">Publish</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===================== FORM BUILDER ===================== -->
+      <section id="mode-builder">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="builderTitle">Form Builder</h1>
+            <div class="page-subtitle" id="builderSubtitle">Configure validated questionnaires used inside MCU packages.</div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="btn">Duplicate as Custom</button>
+            <button class="btn btn-navy">Save Form</button>
+          </div>
+        </div>
+
+        <!-- Template picker (in-page) -->
+        <div class="template-picker-card">
+          <div class="template-picker-head">
+            <div>
+              <div class="card-section-label" style="margin-bottom: 4px;">Form Templates</div>
+              <div class="template-picker-sub">Pick a validated questionnaire as the starting point. Switching templates loads its questions, scoring, bands, and simulator preset.</div>
+            </div>
+            <span class="template-picker-count" id="templatePickerCount">11 templates</span>
+          </div>
+          <div class="template-picker" id="templatePicker"></div>
+        </div>
+
+        <!-- Form language strip (FR-17 - extends to form labels) -->
+        <div class="form-lang-card">
+          <div class="form-lang-meta">
+            <div class="lbl">Form Language</div>
+            <div class="sub">Translate question text &amp; option labels per language. Patient sees form in their picked language; falls back to source if missing.</div>
+          </div>
+          <div class="form-lang-tabs" id="formLangTabs"></div>
+        </div>
+
+        <!-- KPI strip -->
+        <div class="kpi-strip" id="kpiStrip"></div>
+
+        <!-- Info banner -->
+        <div class="info-banner" id="builderBanner">
+          <span class="info-dot"></span>
+          <span id="builderBannerText">Loading template...</span>
+        </div>
+
+        <!-- Sub tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" data-bt="questions" onclick="switchBuilderTab('questions')">1. Questions</button>
+          <button class="tab-btn" data-bt="scoring" onclick="switchBuilderTab('scoring')">2. Scoring &amp; Logic</button>
+          <button class="tab-btn" data-bt="bands" onclick="switchBuilderTab('bands')">3. Interpretation Bands</button>
+          <button class="tab-btn" data-bt="simulator" onclick="switchBuilderTab('simulator')">4. Simulator</button>
+        </div>
+
+        <!-- Questions Tab -->
+        <div id="bt-questions" class="bt-pane">
+          <div class="grid-2">
+            <div class="card">
+              <div class="toolbar">
+                <div class="card-section-label">Questions in form</div>
+                <button class="btn btn-sm" onclick="addQuestion()">+ Add</button>
+              </div>
+              <div class="row-list" id="questionList"></div>
+            </div>
+            <div class="card" id="questionEditor">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Question Editor</div>
+                  <div class="card-subtitle">Configure question text, scoring rules, and answer options</div>
+                </div>
+              </div>
+              <div id="questionEditorBody">
+                <p style="color: var(--ink-3); font-size: 12.5px;">Select a question from the list to edit.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoring & Logic Tab -->
+        <div id="bt-scoring" class="bt-pane" style="display:none;">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-section-label">Detected subscales</div>
+              <div id="subscaleList"></div>
+            </div>
+            <div class="card" id="subscaleEditor">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Subscale Configuration</div>
+                  <div class="card-subtitle">Calculation method, formula, and missing-data handling</div>
+                </div>
+              </div>
+              <div id="subscaleEditorBody">
+                <p style="color: var(--ink-3); font-size: 12.5px;">Select a subscale to configure.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interpretation Bands Tab -->
+        <div id="bt-bands" class="bt-pane" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Interpretation Bands</div>
+                <div class="card-subtitle">Map score ranges to clinical labels and severity colors.</div>
+              </div>
+              <select id="bandSubscaleSelect" onchange="renderBandsTable()" style="padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 8px; font-size: 12.5px; font-family: inherit; background: #fff;"></select>
+            </div>
+            <table id="bandsTable">
+              <thead>
+                <tr><th>Min</th><th>Max</th><th>Label</th><th>Severity</th><th>Interpretation</th><th></th></tr>
+              </thead>
+              <tbody id="bandsTbody"></tbody>
+            </table>
+            <button class="btn btn-sm" style="margin-top: 12px;" onclick="addBand()">+ Add Band</button>
+          </div>
+        </div>
+
+        <!-- Simulator Tab -->
+        <div id="bt-simulator" class="bt-pane" style="display:none;">
+          <div class="grid-sim">
+            <div class="card">
+              <div class="card-section-label">Input (dummy answers)</div>
+              <div class="preset-row">
+                <span class="preset-chip" onclick="presetFill('random')">Random</span>
+                <span class="preset-chip" onclick="presetFill('min')">All Min</span>
+                <span class="preset-chip" onclick="presetFill('max')">All Max</span>
+                <span class="preset-chip" onclick="presetFill('clear')">Clear</span>
+              </div>
+              <div id="simInputs"></div>
+            </div>
+            <div class="card">
+              <div class="card-section-label">Computation steps</div>
+              <div id="simSteps"></div>
+            </div>
+            <div class="card">
+              <div class="card-section-label">Results per subscale</div>
+              <div id="simResults"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PACKAGE MASTER ===================== -->
+      <section id="mode-package" style="display:none;">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Package Master</h1>
+            <div class="page-subtitle">Compose MCU packages from forms, set sequencing rules, and manage multi-language consent.</div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-pt="list" onclick="switchPackageTab('list')">1. Package List</button>
+          <button class="tab-btn" data-pt="sequence" onclick="switchPackageTab('sequence')">2. Form Sequence</button>
+          <button class="tab-btn" data-pt="consent" onclick="switchPackageTab('consent')">3. Consent (Multi-Language)</button>
+        </div>
+
+        <div id="pt-list" class="pt-pane">
+          <div class="grid-2">
+            <div class="card">
+              <div class="toolbar">
+                <div class="card-section-label">Packages</div>
+                <button class="btn btn-sm" onclick="addPackage()">+ Add Package</button>
+              </div>
+              <div id="packageList"></div>
+            </div>
+            <div class="card" id="packageEditor">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Package Editor</div>
+                  <div class="card-subtitle">Metadata, expiry, and job demand profile</div>
+                </div>
+              </div>
+              <div id="packageEditorBody">
+                <p style="color: var(--ink-3); font-size: 12.5px;">Select a package to edit.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pt-sequence" class="pt-pane" style="display:none;">
+          <div class="info-banner">
+            <span class="info-dot"></span>
+            <span>Drag forms from <strong>Available Forms</strong> on the right into the package sequence on the left. Reorder by dragging within the sequence.</span>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Sequence: <span id="seqPackageName" style="color: var(--ink-2); font-weight: 500;"></span></div>
+                  <div class="card-subtitle">Drop forms here to add. Drag rows to reorder. Click gear to configure conditional logic.</div>
+                </div>
+              </div>
+              <div id="sequenceList" ondragover="event.preventDefault()" ondrop="dropToSequence(event)"></div>
+            </div>
+            <div class="card">
+              <div class="card-section-label">Available forms</div>
+              <div id="availableForms"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pt-consent" class="pt-pane" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Consent Text per Language</div>
+                <div class="card-subtitle">Bahasa Indonesia (id) and English (en) are required. Switch tabs to edit each translation.</div>
+              </div>
+            </div>
+            <div class="lang-tab-row" id="langTabs"></div>
+            <div id="consentEditor"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+</div>
+
+<div id="toastContainer"></div>
+
+<script>
+// ============= FORM TEMPLATES =============
+const OPT_0_3 = [
+  { label: 'Not at all (0)', score: 0 },
+  { label: 'Several days (1)', score: 1 },
+  { label: 'More than half the days (2)', score: 2 },
+  { label: 'Nearly every day (3)', score: 3 }
+];
+const OPT_0_3_FREQ = [
+  { label: 'Would never doze (0)', score: 0 },
+  { label: 'Slight chance (1)', score: 1 },
+  { label: 'Moderate chance (2)', score: 2 },
+  { label: 'High chance (3)', score: 3 }
+];
+const OPT_DASH_5 = [
+  { label: 'No difficulty (1)', score: 1 },
+  { label: 'Mild difficulty (2)', score: 2 },
+  { label: 'Moderate difficulty (3)', score: 3 },
+  { label: 'Severe difficulty (4)', score: 4 },
+  { label: 'Unable (5)', score: 5 }
+];
+const OPT_0_10 = Array.from({ length: 11 }, (_, i) => ({ label: String(i), score: i }));
+const OPT_EQ5D = [
+  { label: 'No problems (1)', score: 1 },
+  { label: 'Slight problems (2)', score: 2 },
+  { label: 'Moderate problems (3)', score: 3 },
+  { label: 'Severe problems (4)', score: 4 },
+  { label: 'Extreme problems (5)', score: 5 }
+];
+const OPT_YESNO = [
+  { label: 'No (0)', score: 0 },
+  { label: 'Yes (1)', score: 1 }
+];
+const OPT_ODI = (labels) => labels.map((l, i) => ({ label: `${l} (${i})`, score: i }));
+
+const formTemplates = {
+  quickdash: {
+    name: 'QuickDASH',
+    info: 'Upper limb disability, 11 items. Formula <code>((Sum/N)-1)*25</code>. Range 0-100, higher = worse.',
+    questions: [
+      { id: 'qd1', text: 'Open a tight or new jar', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd2', text: 'Do heavy household chores', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd3', text: 'Carry a shopping bag or briefcase', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd4', text: 'Wash your back', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd5', text: 'Use a knife to cut food', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd6', text: 'Recreational activities (force or impact through arm)', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd7', text: 'Sleep due to pain in arm/shoulder/hand', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd8', text: 'Limited social activities due to arm problem', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd9', text: 'Limited work or daily activities', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd10', text: 'Arm/shoulder/hand pain', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd11', text: 'Tingling (pins and needles) in arm/shoulder/hand', isScored: true, subscale: 'QuickDASH_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_DASH_5 },
+      { id: 'qd_info', text: 'Patient name (informational)', isScored: false, subscale: '', isReverseScored: false, missingRule: 'ImputeAverage', options: [] }
+    ],
+    subscales: {
+      'QuickDASH_Total': { calculationType: 'Custom', customFormula: '((QuickDASH_Total_Sum / QuickDASH_Total_Answered) - 1) * 25', minAnswersRequired: 10, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'QuickDASH_Total': [
+        { min: 0, max: 25, label: 'Mild', severity: 1, text: 'Patient exhibits normal to near-normal arm/shoulder function.' },
+        { min: 26, max: 50, label: 'Moderate', severity: 2, text: 'Consider ergonomic adjustments and monitoring.' },
+        { min: 51, max: 75, label: 'Severe', severity: 4, text: 'Requires clinical review and likely work restriction.' },
+        { min: 76, max: 100, label: 'Extreme', severity: 5, text: 'Immediate referral for evaluation and possible duty modification.' }
+      ]
+    }
+  },
+
+  wai: {
+    name: 'Work Ability Index (WAI)',
+    info: '7 items, sum range 7-49, higher = better work ability. Ilmarinen categories.',
+    questions: [
+      { id: 'wai1', text: 'Current work ability vs lifetime best (0-10)', isScored: true, subscale: 'WAI_Total', isReverseScored: false, missingRule: 'Reject', options: OPT_0_10 },
+      { id: 'wai2', text: 'Work ability in relation to physical demands of job', isScored: true, subscale: 'WAI_Total', isReverseScored: false, missingRule: 'Reject',
+        options: [{label:'Very poor (1)',score:1},{label:'Rather poor (2)',score:2},{label:'Moderate (3)',score:3},{label:'Rather good (4)',score:4},{label:'Very good (5)',score:5}] },
+      { id: 'wai3', text: 'Work ability in relation to mental demands of job', isScored: true, subscale: 'WAI_Total', isReverseScored: false, missingRule: 'Reject',
+        options: [{label:'Very poor (1)',score:1},{label:'Rather poor (2)',score:2},{label:'Moderate (3)',score:3},{label:'Rather good (4)',score:4},{label:'Very good (5)',score:5}] },
+      { id: 'wai4', text: 'Number of current diseases diagnosed by physician', isScored: true, subscale: 'WAI_Total', isReverseScored: false, missingRule: 'Reject',
+        options: [{label:'5 or more (1)',score:1},{label:'4 (2)',score:2},{label:'3 (3)',score:3},{label:'2 (4)',score:4},{label:'1 (5)',score:5},{label:'None (7)',score:7}] },
+      { id: 'wai5', text: 'Estimated work impairment due to disease', isScored: true, subscale: 'WAI_Total', isReverseScored: false, missingRule: 'Reject',
+        options: [{label:'Cannot work at all (1)',score:1},{label:'Often (2)',score:2},{label:'Sometimes (3)',score:3},{label:'Occasionally (4)',score:4},{label:'Able to do but with symptoms (5)',score:5},{label:'No impairment (6)',score:6}] },
+      { id: 'wai6', text: 'Sick leave during past year (days)', isScored: true, subscale: 'WAI_Total', isReverseScored: false, missingRule: 'Reject',
+        options: [{label:'100 or more (1)',score:1},{label:'25-99 (2)',score:2},{label:'10-24 (3)',score:3},{label:'1-9 (4)',score:4},{label:'None (5)',score:5}] },
+      { id: 'wai7', text: 'Own prognosis of work ability 2 years from now', isScored: true, subscale: 'WAI_Total', isReverseScored: false, missingRule: 'Reject',
+        options: [{label:'Unlikely (1)',score:1},{label:'Not certain (4)',score:4},{label:'Relatively certain (7)',score:7}] }
+    ],
+    subscales: {
+      'WAI_Total': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 7, directionality: 'HigherIsBetter' }
+    },
+    bands: {
+      'WAI_Total': [
+        { min: 7, max: 27, label: 'Poor', severity: 5, text: 'Restore work ability. Consider rehabilitation or job redesign.' },
+        { min: 28, max: 36, label: 'Moderate', severity: 3, text: 'Improve work ability. Monitor closely.' },
+        { min: 37, max: 43, label: 'Good', severity: 2, text: 'Support work ability. Maintain current measures.' },
+        { min: 44, max: 49, label: 'Excellent', severity: 1, text: 'Maintain work ability. No intervention needed.' }
+      ]
+    }
+  },
+
+  nprs: {
+    name: 'Numeric Pain Rating Scale (NPRS)',
+    info: '3 ratings (current, best, worst over 24h). Average score 0-10, higher = worse.',
+    questions: [
+      { id: 'nprs1', text: 'Pain RIGHT NOW (0 = no pain, 10 = worst imaginable)', isScored: true, subscale: 'NPRS_Avg', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_10 },
+      { id: 'nprs2', text: 'BEST pain in last 24 hours', isScored: true, subscale: 'NPRS_Avg', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_10 },
+      { id: 'nprs3', text: 'WORST pain in last 24 hours', isScored: true, subscale: 'NPRS_Avg', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_10 }
+    ],
+    subscales: {
+      'NPRS_Avg': { calculationType: 'Average', customFormula: '', minAnswersRequired: 3, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'NPRS_Avg': [
+        { min: 0, max: 0, label: 'No Pain', severity: 1, text: 'Patient reports no pain.' },
+        { min: 1, max: 3, label: 'Mild', severity: 2, text: 'Mild pain. Monitor; no intervention required.' },
+        { min: 4, max: 6, label: 'Moderate', severity: 3, text: 'Moderate pain. Consider analgesia and ergonomic review.' },
+        { min: 7, max: 10, label: 'Severe', severity: 5, text: 'Severe pain. Clinical evaluation required; possible work restriction.' }
+      ]
+    }
+  },
+
+  phq9: {
+    name: 'PHQ-9 (Depression)',
+    info: '9 items rating frequency over past 2 weeks (0-3 each). Sum 0-27, higher = worse.',
+    questions: [
+      { id: 'phq1', text: 'Little interest or pleasure in doing things', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq2', text: 'Feeling down, depressed, or hopeless', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq3', text: 'Trouble falling asleep, staying asleep, or sleeping too much', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq4', text: 'Feeling tired or having little energy', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq5', text: 'Poor appetite or overeating', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq6', text: 'Feeling bad about yourself or that you are a failure', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq7', text: 'Trouble concentrating on things (reading, watching TV)', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq8', text: 'Moving or speaking slowly OR being restless/fidgety', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'phq9', text: 'Thoughts that you would be better off dead or hurting yourself', isScored: true, subscale: 'PHQ9_Total', isReverseScored: false, missingRule: 'Reject', options: OPT_0_3 }
+    ],
+    subscales: {
+      'PHQ9_Total': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 9, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'PHQ9_Total': [
+        { min: 0, max: 4, label: 'Minimal', severity: 1, text: 'No or minimal depression. No treatment needed.' },
+        { min: 5, max: 9, label: 'Mild', severity: 2, text: 'Mild depression. Watchful waiting, repeat at follow-up.' },
+        { min: 10, max: 14, label: 'Moderate', severity: 3, text: 'Moderate depression. Consider counseling and/or pharmacotherapy.' },
+        { min: 15, max: 19, label: 'Moderately Severe', severity: 4, text: 'Moderately severe. Active treatment recommended.' },
+        { min: 20, max: 27, label: 'Severe', severity: 5, text: 'Severe depression. Immediate initiation of treatment + specialist referral.' }
+      ]
+    }
+  },
+
+  gad7: {
+    name: 'GAD-7 (Anxiety)',
+    info: '7 items rating frequency over past 2 weeks (0-3 each). Sum 0-21, higher = worse.',
+    questions: [
+      { id: 'gad1', text: 'Feeling nervous, anxious, or on edge', isScored: true, subscale: 'GAD7_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'gad2', text: 'Not being able to stop or control worrying', isScored: true, subscale: 'GAD7_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'gad3', text: 'Worrying too much about different things', isScored: true, subscale: 'GAD7_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'gad4', text: 'Trouble relaxing', isScored: true, subscale: 'GAD7_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'gad5', text: 'Being so restless that it is hard to sit still', isScored: true, subscale: 'GAD7_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'gad6', text: 'Becoming easily annoyed or irritable', isScored: true, subscale: 'GAD7_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 },
+      { id: 'gad7', text: 'Feeling afraid as if something awful might happen', isScored: true, subscale: 'GAD7_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3 }
+    ],
+    subscales: {
+      'GAD7_Total': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 7, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'GAD7_Total': [
+        { min: 0, max: 4, label: 'Minimal', severity: 1, text: 'Minimal or no anxiety symptoms.' },
+        { min: 5, max: 9, label: 'Mild', severity: 2, text: 'Mild anxiety. Monitor; consider reassessment in 2 weeks.' },
+        { min: 10, max: 14, label: 'Moderate', severity: 3, text: 'Moderate anxiety. Consider counseling or further evaluation.' },
+        { min: 15, max: 21, label: 'Severe', severity: 5, text: 'Severe anxiety. Active treatment recommended; consider specialist referral.' }
+      ]
+    }
+  },
+
+  odi: {
+    name: 'Oswestry Disability Index (ODI)',
+    info: '10 sections rating low-back impact (0-5 each). Formula <code>(total / (5 * answered)) * 100</code> = percent disability.',
+    questions: [
+      { id: 'odi1', text: 'Pain Intensity', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['No pain','Very mild','Moderate','Fairly severe','Very severe','Worst imaginable']) },
+      { id: 'odi2', text: 'Personal Care (washing, dressing)', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['Normal','Painful but normal','Painful, slow','Need some help','Need help daily','Cannot dress']) },
+      { id: 'odi3', text: 'Lifting', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['Heavy without pain','Heavy gives pain','Heavy if positioned','Light/medium only','Very light only','Cannot lift']) },
+      { id: 'odi4', text: 'Walking', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['No pain','Up to 1 mile','Up to 0.5 mile','Up to 100 yards','Only sticks/crutches','Bed most time']) },
+      { id: 'odi5', text: 'Sitting', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['Any chair, any time','Only fav chair','<1 hour','<30 min','<10 min','Cannot sit']) },
+      { id: 'odi6', text: 'Standing', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['As long as wanted','Pain after time','<1 hour','<30 min','<10 min','Cannot stand']) },
+      { id: 'odi7', text: 'Sleeping', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['Never disturbed','Occasionally','<6 hours','<4 hours','<2 hours','Cannot sleep']) },
+      { id: 'odi8', text: 'Sex Life (if applicable)', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['Normal','Some pain','Nearly normal','Restricted','Almost absent','Prevented']) },
+      { id: 'odi9', text: 'Social Life', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['Normal','Normal but pain','Restricts energetic','Restricts often','Restricted to home','None']) },
+      { id: 'odi10', text: 'Travelling', isScored: true, subscale: 'ODI_Percent', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: OPT_ODI(['Anywhere no pain','Anywhere with pain','Pain >2 hours','Pain >1 hour','<30 min','Treatment only']) }
+    ],
+    subscales: {
+      'ODI_Percent': { calculationType: 'Custom', customFormula: '(ODI_Percent_Sum / (5 * ODI_Percent_Answered)) * 100', minAnswersRequired: 8, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'ODI_Percent': [
+        { min: 0, max: 20, label: 'Minimal Disability', severity: 1, text: 'Conservative management; no specific treatment needed.' },
+        { min: 21, max: 40, label: 'Moderate', severity: 2, text: 'Conservative management; ergonomic and posture review.' },
+        { min: 41, max: 60, label: 'Severe', severity: 4, text: 'Detailed evaluation needed; likely work restriction.' },
+        { min: 61, max: 80, label: 'Crippled', severity: 5, text: 'Patient is significantly disabled; intervention required.' },
+        { min: 81, max: 100, label: 'Bed-bound', severity: 5, text: 'Bed-bound or symptom magnification; specialist evaluation.' }
+      ]
+    }
+  },
+
+  rmdq: {
+    name: 'Roland-Morris Disability (RMDQ)',
+    info: '24 yes/no items about back-related disability today. Sum 0-24, higher = worse.',
+    questions: [
+      { id: 'rm1',  text: 'I stay at home most of the time because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm2',  text: 'I change position frequently to try and get my back comfortable', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm3',  text: 'I walk more slowly than usual because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm4',  text: 'Because of my back I am not doing any of the jobs I usually do around the house', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm5',  text: 'Because of my back, I use a handrail to get upstairs', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm6',  text: 'Because of my back, I lie down to rest more often', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm7',  text: 'Because of my back, I have to hold on to something to get out of an easy chair', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm8',  text: 'Because of my back, I try to get other people to do things for me', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm9',  text: 'I get dressed more slowly than usual because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm10', text: 'I only stand for short periods of time because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm11', text: 'Because of my back, I try not to bend or kneel down', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm12', text: 'I find it difficult to get out of a chair because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm13', text: 'My back is painful almost all the time', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm14', text: 'I find it difficult to turn over in bed because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm15', text: 'My appetite is not very good because of my back pain', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm16', text: 'I have trouble putting on my socks (or stockings) because of the pain in my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm17', text: 'I only walk short distances because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm18', text: 'I sleep less well because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm19', text: 'Because of my back pain, I get dressed with help from someone else', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm20', text: 'I sit down for most of the day because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm21', text: 'I avoid heavy jobs around the house because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm22', text: 'Because of my back pain, I am more irritable and bad tempered with people than usual', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm23', text: 'Because of my back, I go upstairs more slowly than usual', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO },
+      { id: 'rm24', text: 'I stay in bed most of the time because of my back', isScored: true, subscale: 'RMDQ_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_YESNO }
+    ],
+    subscales: {
+      'RMDQ_Total': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 20, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'RMDQ_Total': [
+        { min: 0,  max: 3,  label: 'Minimal',  severity: 1, text: 'Minimal back-related disability. Patient functions normally.' },
+        { min: 4,  max: 7,  label: 'Mild',     severity: 2, text: 'Mild disability. Monitor and reassess; consider ergonomic review.' },
+        { min: 8,  max: 13, label: 'Moderate', severity: 3, text: 'Moderate disability. Conservative management and physiotherapy advisable.' },
+        { min: 14, max: 20, label: 'Severe',   severity: 4, text: 'Severe disability. Likely work restriction; clinical evaluation required.' },
+        { min: 21, max: 24, label: 'Maximal',  severity: 5, text: 'Maximal disability. Specialist referral; significant functional limitation.' }
+      ]
+    }
+  },
+
+  ess: {
+    name: 'Epworth Sleepiness Scale (ESS)',
+    info: '8 situations rating dozing chance (0-3 each). Sum 0-24, higher = worse.',
+    questions: [
+      { id: 'ess1', text: 'Sitting and reading', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ },
+      { id: 'ess2', text: 'Watching TV', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ },
+      { id: 'ess3', text: 'Sitting inactive in a public place (theater, meeting)', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ },
+      { id: 'ess4', text: 'As a passenger in a car for an hour without break', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ },
+      { id: 'ess5', text: 'Lying down to rest in the afternoon when circumstances permit', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ },
+      { id: 'ess6', text: 'Sitting and talking to someone', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ },
+      { id: 'ess7', text: 'Sitting quietly after a lunch without alcohol', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ },
+      { id: 'ess8', text: 'In a car, while stopped for a few minutes in traffic', isScored: true, subscale: 'ESS_Total', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_3_FREQ }
+    ],
+    subscales: {
+      'ESS_Total': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 8, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'ESS_Total': [
+        { min: 0, max: 7, label: 'Normal', severity: 1, text: 'Normal daytime alertness.' },
+        { min: 8, max: 9, label: 'Mild Sleepiness', severity: 2, text: 'Mild excessive daytime sleepiness; monitor.' },
+        { min: 10, max: 15, label: 'Moderate', severity: 3, text: 'Moderate sleepiness; sleep evaluation recommended. Possible safety risk for driving/operating machinery.' },
+        { min: 16, max: 24, label: 'Severe', severity: 5, text: 'Severe sleepiness. Sleep specialist referral required. UNFIT for safety-critical tasks (driving, machinery) until cleared.' }
+      ]
+    }
+  },
+
+  eq5d5l: {
+    name: 'EQ-5D-5L',
+    info: '5 dimensions rated 1-5 each. Sum 5-25 (higher = worse). VAS 0-100 separately.',
+    questions: [
+      { id: 'eq1', text: 'MOBILITY: I have problems walking about', isScored: true, subscale: 'EQ5D_Sum', isReverseScored: false, missingRule: 'Reject', options: OPT_EQ5D },
+      { id: 'eq2', text: 'SELF-CARE: I have problems washing or dressing myself', isScored: true, subscale: 'EQ5D_Sum', isReverseScored: false, missingRule: 'Reject', options: OPT_EQ5D },
+      { id: 'eq3', text: 'USUAL ACTIVITIES: I have problems doing my usual activities (work, study, housework, leisure)', isScored: true, subscale: 'EQ5D_Sum', isReverseScored: false, missingRule: 'Reject', options: OPT_EQ5D },
+      { id: 'eq4', text: 'PAIN/DISCOMFORT: I have pain or discomfort', isScored: true, subscale: 'EQ5D_Sum', isReverseScored: false, missingRule: 'Reject', options: OPT_EQ5D },
+      { id: 'eq5', text: 'ANXIETY/DEPRESSION: I am anxious or depressed', isScored: true, subscale: 'EQ5D_Sum', isReverseScored: false, missingRule: 'Reject', options: OPT_EQ5D },
+      { id: 'eq_vas', text: 'VAS: Your health TODAY (0 = worst, 100 = best) - informational, not summed', isScored: false, subscale: '', isReverseScored: false, missingRule: 'ImputeAverage', options: [] }
+    ],
+    subscales: {
+      'EQ5D_Sum': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 5, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'EQ5D_Sum': [
+        { min: 5, max: 5, label: 'No Problems', severity: 1, text: 'Perfect health profile across all dimensions.' },
+        { min: 6, max: 10, label: 'Slight Issues', severity: 2, text: 'Mild quality-of-life impact in 1-2 dimensions.' },
+        { min: 11, max: 15, label: 'Moderate', severity: 3, text: 'Moderate impact across multiple dimensions. Clinical follow-up recommended.' },
+        { min: 16, max: 20, label: 'Severe', severity: 4, text: 'Severe quality-of-life impairment.' },
+        { min: 21, max: 25, label: 'Extreme', severity: 5, text: 'Extreme impairment across all dimensions; comprehensive care required.' }
+      ]
+    }
+  },
+
+  wpai: {
+    name: 'WPAI - Work Productivity & Activity Impairment',
+    info: 'Simplified: hours missed, hours worked, productivity score, activity score.',
+    questions: [
+      { id: 'wpai1', text: 'Currently employed?', isScored: false, subscale: '', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: [{label:'Yes',score:1},{label:'No',score:0}] },
+      { id: 'wpai2', text: 'Hours MISSED from work due to health (last 7 days)', isScored: true, subscale: 'WPAI_AbsenteeismHrs', isReverseScored: false, missingRule: 'AssignZero',
+        options: [{label:'0 hours',score:0},{label:'1-4 hours',score:2},{label:'5-8 hours',score:6},{label:'9-16 hours',score:12},{label:'17+ hours',score:20}] },
+      { id: 'wpai3', text: 'Hours actually WORKED (last 7 days)', isScored: true, subscale: 'WPAI_HoursWorked', isReverseScored: false, missingRule: 'AssignZero',
+        options: [{label:'0 hours',score:0},{label:'1-10 hours',score:5},{label:'11-20 hours',score:15},{label:'21-30 hours',score:25},{label:'31-40 hours',score:35},{label:'>40 hours',score:45}] },
+      { id: 'wpai4', text: 'Health affected your PRODUCTIVITY while working (0=no effect, 10=completely prevented)', isScored: true, subscale: 'WPAI_PresenteeismScore', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_10 },
+      { id: 'wpai5', text: 'Health affected your DAILY ACTIVITIES (0=no effect, 10=completely prevented)', isScored: true, subscale: 'WPAI_ActivityImpairment', isReverseScored: false, missingRule: 'ImputeAverage', options: OPT_0_10 }
+    ],
+    subscales: {
+      'WPAI_AbsenteeismHrs': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 1, directionality: 'HigherIsWorse' },
+      'WPAI_HoursWorked': { calculationType: 'Sum', customFormula: '', minAnswersRequired: 1, directionality: 'HigherIsBetter' },
+      'WPAI_PresenteeismScore': { calculationType: 'Custom', customFormula: 'WPAI_PresenteeismScore_Sum * 10', minAnswersRequired: 1, directionality: 'HigherIsWorse' },
+      'WPAI_ActivityImpairment': { calculationType: 'Custom', customFormula: 'WPAI_ActivityImpairment_Sum * 10', minAnswersRequired: 1, directionality: 'HigherIsWorse' }
+    },
+    bands: {
+      'WPAI_AbsenteeismHrs': [
+        { min: 0, max: 0, label: 'No Absenteeism', severity: 1, text: 'No work missed.' },
+        { min: 1, max: 8, label: 'Mild', severity: 2, text: 'Up to 1 day missed.' },
+        { min: 9, max: 20, label: 'Moderate-Severe', severity: 4, text: '2+ days missed; investigate root cause.' }
+      ],
+      'WPAI_HoursWorked': [
+        { min: 0, max: 0, label: 'Not Working', severity: 5, text: 'Patient not currently working.' },
+        { min: 1, max: 20, label: 'Part-Time', severity: 3, text: 'Reduced work hours.' },
+        { min: 21, max: 45, label: 'Full-Time', severity: 1, text: 'Full work hours maintained.' }
+      ],
+      'WPAI_PresenteeismScore': [
+        { min: 0, max: 30, label: 'Low Impairment', severity: 1, text: 'Health barely affecting productivity.' },
+        { min: 31, max: 60, label: 'Moderate', severity: 3, text: 'Productivity moderately impaired by health.' },
+        { min: 61, max: 100, label: 'High', severity: 5, text: 'Health severely impairing productivity. Intervention recommended.' }
+      ],
+      'WPAI_ActivityImpairment': [
+        { min: 0, max: 30, label: 'Low', severity: 1, text: 'Daily activities largely unaffected.' },
+        { min: 31, max: 60, label: 'Moderate', severity: 3, text: 'Daily activities moderately impaired.' },
+        { min: 61, max: 100, label: 'High', severity: 5, text: 'Daily activities severely impaired.' }
+      ]
+    }
+  },
+
+  sf36: {
+    name: 'SF-36 (Simplified)',
+    info: '12 representative items mapped to 3 subscales: Physical Function, Mental Health, Pain. Average per subscale, transformed to 0-100. Higher = better.',
+    questions: [
+      { id: 'sf_pf1', text: 'PF: Vigorous activities (running, lifting heavy objects)', isScored: true, subscale: 'SF36_PhysicalFunction', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'Limited a lot (1)',score:1},{label:'Limited a little (2)',score:2},{label:'Not limited (3)',score:3}] },
+      { id: 'sf_pf2', text: 'PF: Moderate activities (moving table, vacuum)', isScored: true, subscale: 'SF36_PhysicalFunction', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'Limited a lot (1)',score:1},{label:'Limited a little (2)',score:2},{label:'Not limited (3)',score:3}] },
+      { id: 'sf_pf3', text: 'PF: Climbing several flights of stairs', isScored: true, subscale: 'SF36_PhysicalFunction', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'Limited a lot (1)',score:1},{label:'Limited a little (2)',score:2},{label:'Not limited (3)',score:3}] },
+      { id: 'sf_pf4', text: 'PF: Walking one block', isScored: true, subscale: 'SF36_PhysicalFunction', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'Limited a lot (1)',score:1},{label:'Limited a little (2)',score:2},{label:'Not limited (3)',score:3}] },
+
+      { id: 'sf_mh1', text: 'MH: Felt calm and peaceful (past 4 weeks)', isScored: true, subscale: 'SF36_MentalHealth', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: [{label:'None of time (1)',score:1},{label:'Little (2)',score:2},{label:'Some (3)',score:3},{label:'Good bit (4)',score:4},{label:'Most (5)',score:5},{label:'All time (6)',score:6}] },
+      { id: 'sf_mh2', text: 'MH: Had a lot of energy', isScored: true, subscale: 'SF36_MentalHealth', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: [{label:'None of time (1)',score:1},{label:'Little (2)',score:2},{label:'Some (3)',score:3},{label:'Good bit (4)',score:4},{label:'Most (5)',score:5},{label:'All time (6)',score:6}] },
+      { id: 'sf_mh3', text: 'MH: Felt downhearted and blue (reverse)', isScored: true, subscale: 'SF36_MentalHealth', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'None of time (1)',score:1},{label:'Little (2)',score:2},{label:'Some (3)',score:3},{label:'Good bit (4)',score:4},{label:'Most (5)',score:5},{label:'All time (6)',score:6}] },
+      { id: 'sf_mh4', text: 'MH: Been a happy person', isScored: true, subscale: 'SF36_MentalHealth', isReverseScored: false, missingRule: 'ImputeAverage',
+        options: [{label:'None of time (1)',score:1},{label:'Little (2)',score:2},{label:'Some (3)',score:3},{label:'Good bit (4)',score:4},{label:'Most (5)',score:5},{label:'All time (6)',score:6}] },
+
+      { id: 'sf_p1', text: 'Pain: Bodily pain in past 4 weeks', isScored: true, subscale: 'SF36_Pain', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'None (1)',score:1},{label:'Very mild (2)',score:2},{label:'Mild (3)',score:3},{label:'Moderate (4)',score:4},{label:'Severe (5)',score:5},{label:'Very severe (6)',score:6}] },
+      { id: 'sf_p2', text: 'Pain: Interference with normal work', isScored: true, subscale: 'SF36_Pain', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'Not at all (1)',score:1},{label:'Slightly (2)',score:2},{label:'Moderately (3)',score:3},{label:'Quite a bit (4)',score:4},{label:'Extremely (5)',score:5}] },
+      { id: 'sf_p3', text: 'Pain: Limited social activities', isScored: true, subscale: 'SF36_Pain', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'None (1)',score:1},{label:'Little (2)',score:2},{label:'Some (3)',score:3},{label:'Good bit (4)',score:4},{label:'Most (5)',score:5}] },
+      { id: 'sf_p4', text: 'Pain: Affected sleep', isScored: true, subscale: 'SF36_Pain', isReverseScored: true, missingRule: 'ImputeAverage',
+        options: [{label:'None (1)',score:1},{label:'Little (2)',score:2},{label:'Some (3)',score:3},{label:'Good bit (4)',score:4},{label:'Most (5)',score:5}] }
+    ],
+    subscales: {
+      'SF36_PhysicalFunction': { calculationType: 'Custom', customFormula: '((SF36_PhysicalFunction_Average - 1) / 2) * 100', minAnswersRequired: 3, directionality: 'HigherIsBetter' },
+      'SF36_MentalHealth':     { calculationType: 'Custom', customFormula: '((SF36_MentalHealth_Average - 1) / 5) * 100', minAnswersRequired: 3, directionality: 'HigherIsBetter' },
+      'SF36_Pain':             { calculationType: 'Custom', customFormula: '((SF36_Pain_Average - 1) / 4) * 100', minAnswersRequired: 3, directionality: 'HigherIsBetter' }
+    },
+    bands: {
+      'SF36_PhysicalFunction': [
+        { min: 0, max: 33, label: 'Poor PF', severity: 5, text: 'Significant physical limitation. Likely work restriction needed.' },
+        { min: 34, max: 66, label: 'Moderate PF', severity: 3, text: 'Some physical limitation; ergonomic review.' },
+        { min: 67, max: 100, label: 'Good PF', severity: 1, text: 'Normal physical functioning.' }
+      ],
+      'SF36_MentalHealth': [
+        { min: 0, max: 33, label: 'Poor MH', severity: 5, text: 'Significant mental health concerns; psychiatric evaluation.' },
+        { min: 34, max: 66, label: 'Moderate MH', severity: 3, text: 'Some mental health symptoms; consider counseling.' },
+        { min: 67, max: 100, label: 'Good MH', severity: 1, text: 'Good mental wellbeing.' }
+      ],
+      'SF36_Pain': [
+        { min: 0, max: 33, label: 'High Pain Impact', severity: 5, text: 'Severe pain interfering with work and life. Pain management required.' },
+        { min: 34, max: 66, label: 'Moderate Pain', severity: 3, text: 'Moderate pain impact.' },
+        { min: 67, max: 100, label: 'Low Pain Impact', severity: 1, text: 'Pain not significantly affecting function.' }
+      ]
+    }
+  }
+};
+
+// ============= STATE =============
+const state = {
+  mode: 'builder',
+  builderTab: 'questions',
+  packageTab: 'list',
+  currentTemplate: 'quickdash',
+  selectedQuestionId: null,
+  selectedSubscale: null,
+  selectedPackageId: null,
+  selectedLang: 'id',
+  activeFormLang: 'en',
+  simAnswers: {},
+
+  questions: [],
+  subscales: {},
+  bands: {},
+
+  packages: [
+    { id: 'p1', name: 'Pre-Employment - Warehouse Worker', description: 'Standard pre-employment screening for manual handling roles', status: 'Active', expiryHours: 72, jobDemands: 'Lifting up to 25kg, prolonged standing, repetitive arm movements', steps: ['form-consent', 'form-demographics', 'form-msk', 'form-quickdash'] },
+    { id: 'p2', name: 'Return to Work - MSK Injury', description: 'Post-injury readiness assessment', status: 'Active', expiryHours: 168, jobDemands: 'Variable - to be matched with injury constraint', steps: ['form-consent', 'form-pain-nprs', 'form-quickdash'] },
+    { id: 'p3', name: 'Annual Health Check - Office', description: 'Routine annual MCU for desk-based staff', status: 'Inactive', expiryHours: 72, jobDemands: 'Sitting >6 hours/day, screen work', steps: ['form-consent', 'form-demographics'] }
+  ],
+
+  availableForms: [
+    { id: 'form-consent', name: 'General Consent', desc: 'Patient consent + e-signature' },
+    { id: 'form-demographics', name: 'Demographics', desc: 'Basic patient info' },
+    { id: 'form-msk', name: 'MSK Symptoms History', desc: 'Musculoskeletal history checklist' },
+    { id: 'form-quickdash', name: 'QuickDASH', desc: 'Upper limb disability (11 items, 0-100)' },
+    { id: 'form-pain-nprs', name: 'NPRS Pain Scale', desc: 'Numeric Pain Rating (0-10)' },
+    { id: 'form-odi', name: 'Oswestry Disability Index', desc: 'Lower back disability (10 sections)' },
+    { id: 'form-rmdq', name: 'Roland-Morris (RMDQ)', desc: 'Back disability (24 yes/no items, 0-24)' },
+    { id: 'form-mskhq', name: 'MSK-HQ', desc: 'General MSK health (14 items, 0-56)' },
+    { id: 'form-wai', name: 'Work Ability Index', desc: 'WAI 7 questions, 7-49' },
+    { id: 'form-phq9', name: 'PHQ-9', desc: 'Depression screening (9 items, 0-27)' },
+    { id: 'form-gad7', name: 'GAD-7', desc: 'Anxiety screening (7 items, 0-21)' },
+    { id: 'form-ess', name: 'Epworth Sleepiness', desc: 'Daytime sleepiness (8 items, 0-24)' },
+    { id: 'form-eq5d5l', name: 'EQ-5D-5L', desc: 'Health status (5 dims + VAS)' },
+    { id: 'form-wpai', name: 'WPAI', desc: 'Work productivity & activity' },
+    { id: 'form-sf36', name: 'SF-36 (Simplified)', desc: 'PF / MH / Pain subscales' },
+    { id: 'form-mbi', name: 'Maslach Burnout Inventory', desc: 'EE / DP / PA dimensions' }
+  ],
+
+  languages: [
+    { code: 'id', name: 'Bahasa Indonesia', required: true },
+    { code: 'en', name: 'English',          required: true },
+    { code: 'zh', name: '中文 (Mandarin)',     required: false },
+    { code: 'ja', name: '日本語 (Japanese)',    required: false }
+  ],
+
+  consentText: {
+    'p1': {
+      'id': { status: 'Published', text: 'Saya yang bertanda tangan di bawah ini memberikan persetujuan untuk dilakukan pemeriksaan kesehatan kerja sesuai dengan persyaratan jabatan yang akan saya jalankan. Saya memahami bahwa hasil pemeriksaan akan disampaikan kepada perusahaan untuk keperluan penilaian kelayakan kerja saja, dan tidak akan dibagikan kepada pihak lain tanpa persetujuan tertulis saya.' },
+      'en': { status: 'Published', text: 'I, the undersigned, hereby give my consent to undergo an occupational health examination according to the requirements of the position I will hold. I understand that examination results will be reported to the employer solely for fitness-for-duty evaluation, and will not be shared with any third party without my written consent.' },
+      'zh': { status: 'Draft', text: '我，签署人，特此同意根据我将担任的职位要求进行职业健康检查。我了解检查结果仅会提交给雇主，用于评估工作适应性，不会未经我书面同意而分享给任何第三方。' },
+      'ja': { status: 'Draft', text: '' }
+    },
+    'p2': {
+      'id': { status: 'Published', text: 'Persetujuan untuk pemeriksaan kembali bekerja setelah cedera...' },
+      'en': { status: 'Published', text: 'Consent for return-to-work assessment after injury...' },
+      'zh': { status: 'Draft', text: '' },
+      'ja': { status: 'Draft', text: '' }
+    },
+    'p3': {
+      'id': { status: 'Published', text: 'Persetujuan pemeriksaan kesehatan tahunan...' },
+      'en': { status: 'Draft', text: '' },
+      'zh': { status: 'Draft', text: '' },
+      'ja': { status: 'Draft', text: '' }
+    }
+  }
+};
+
+// ============= UTILITIES =============
+function toast(msg, color) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  if (color) t.style.background = color;
+  t.textContent = msg;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+function uid() { return 'id_' + Math.random().toString(36).slice(2, 9); }
+function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function getSubscaleNames() {
+  const names = new Set();
+  state.questions.forEach(q => { if (q.isScored && q.subscale) names.add(q.subscale); });
+  return Array.from(names);
+}
+
+// ============= FORM I18N (FR-17 extends to form labels) =============
+const SOURCE_LANG = 'en'; // questions[].text + options[].label are written in this language
+
+function getQText(q, lang) {
+  if (lang === SOURCE_LANG) return q.text;
+  const t = q.i18n && q.i18n[lang];
+  return (t && t.text && t.text.trim()) ? t.text : q.text;
+}
+function getOptLabel(q, optIdx, lang) {
+  const src = q.options[optIdx] ? q.options[optIdx].label : '';
+  if (lang === SOURCE_LANG) return src;
+  const t = q.i18n && q.i18n[lang];
+  const tl = t && t.options && t.options[optIdx];
+  return (tl && tl.trim()) ? tl : src;
+}
+function isQTextTranslated(q, lang) {
+  if (lang === SOURCE_LANG) return true;
+  const t = q.i18n && q.i18n[lang];
+  return !!(t && t.text && t.text.trim());
+}
+function isOptTranslated(q, optIdx, lang) {
+  if (lang === SOURCE_LANG) return true;
+  const t = q.i18n && q.i18n[lang];
+  return !!(t && t.options && t.options[optIdx] && t.options[optIdx].trim());
+}
+function isQFullyTranslated(q, lang) {
+  if (lang === SOURCE_LANG) return true;
+  if (!isQTextTranslated(q, lang)) return false;
+  return q.options.every((_, i) => isOptTranslated(q, i, lang));
+}
+function getLangCoverage(lang) {
+  // Returns { translated, total, status: 'full'|'partial'|'empty' }
+  const total = state.questions.length;
+  if (lang === SOURCE_LANG) return { translated: total, total, status: 'full' };
+  const translated = state.questions.filter(q => isQFullyTranslated(q, lang)).length;
+  let status = 'empty';
+  if (translated === total && total > 0) status = 'full';
+  else if (translated > 0) status = 'partial';
+  return { translated, total, status };
+}
+function ensureI18n(q, lang) {
+  if (lang === SOURCE_LANG) return null;
+  if (!q.i18n) q.i18n = {};
+  if (!q.i18n[lang]) q.i18n[lang] = { text: '', options: [] };
+  return q.i18n[lang];
+}
+function updateQI18nText(qid, lang, val) {
+  const q = state.questions.find(x => x.id === qid);
+  const t = ensureI18n(q, lang);
+  t.text = val;
+  renderQuestionList();
+  renderFormLangStrip();
+}
+function updateOptI18n(qid, optIdx, lang, val) {
+  const q = state.questions.find(x => x.id === qid);
+  const t = ensureI18n(q, lang);
+  if (!t.options) t.options = [];
+  t.options[optIdx] = val;
+  renderQuestionList();
+  renderFormLangStrip();
+}
+
+// Pre-populated Bahasa Indonesia translations for the most-used templates (demo)
+// Keyed by template-key -> question-id -> { text, options[] }
+const SAMPLE_I18N_ID = {
+  quickdash: {
+    qd1:  { text: 'Membuka stoples baru atau yang ketat', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd2:  { text: 'Melakukan pekerjaan rumah tangga berat', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd3:  { text: 'Membawa tas belanja atau tas kerja', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd4:  { text: 'Mencuci punggung Anda', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd5:  { text: 'Menggunakan pisau untuk memotong makanan', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd6:  { text: 'Aktivitas rekreasi (yang membebani lengan)', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd7:  { text: 'Tidur karena nyeri di lengan/bahu/tangan', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd8:  { text: 'Aktivitas sosial terbatas karena masalah lengan', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd9:  { text: 'Pekerjaan atau aktivitas harian terbatas', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd10: { text: 'Nyeri di lengan/bahu/tangan', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd11: { text: 'Kesemutan di lengan/bahu/tangan', options: ['Tidak ada kesulitan (1)', 'Kesulitan ringan (2)', 'Kesulitan sedang (3)', 'Kesulitan berat (4)', 'Tidak mampu (5)'] },
+    qd_info: { text: 'Nama pasien (informasi)', options: [] }
+  },
+  nprs: {
+    nprs1: { text: 'Nyeri SAAT INI (0 = tidak nyeri, 10 = nyeri terhebat)', options: ['0','1','2','3','4','5','6','7','8','9','10'] },
+    nprs2: { text: 'Nyeri TERINGAN dalam 24 jam terakhir', options: ['0','1','2','3','4','5','6','7','8','9','10'] },
+    nprs3: { text: 'Nyeri TERBERAT dalam 24 jam terakhir', options: ['0','1','2','3','4','5','6','7','8','9','10'] }
+  },
+  phq9: {
+    phq1: { text: 'Kurang minat atau kesenangan dalam melakukan sesuatu', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq2: { text: 'Merasa sedih, tertekan, atau putus asa', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq3: { text: 'Sulit tidur, sering terbangun, atau tidur berlebihan', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq4: { text: 'Merasa lelah atau kurang bertenaga', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq5: { text: 'Nafsu makan berkurang atau makan berlebihan', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq6: { text: 'Merasa buruk tentang diri sendiri atau merasa gagal', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq7: { text: 'Sulit berkonsentrasi (membaca, menonton TV)', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq8: { text: 'Bergerak/bicara lambat ATAU gelisah/tidak tenang', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] },
+    phq9: { text: 'Pikiran lebih baik mati atau melukai diri sendiri', options: ['Tidak sama sekali (0)', 'Beberapa hari (1)', 'Lebih dari setengah hari (2)', 'Hampir setiap hari (3)'] }
+  }
+};
+
+function applySampleI18n(templateKey) {
+  const sample = SAMPLE_I18N_ID[templateKey];
+  if (!sample) return;
+  state.questions.forEach(q => {
+    const tr = sample[q.id];
+    if (!tr) return;
+    if (!q.i18n) q.i18n = {};
+    q.i18n.id = { text: tr.text, options: (tr.options || []).slice() };
+  });
+}
+
+// ============= FORM LANGUAGE STRIP =============
+function renderFormLangStrip() {
+  const root = document.getElementById('formLangTabs');
+  if (!root) return;
+  root.innerHTML = state.languages.map(lang => {
+    const isSrc = lang.code === SOURCE_LANG;
+    const cov = getLangCoverage(lang.code);
+    const covClass = cov.status;
+    return `<button class="form-lang-tab ${state.activeFormLang === lang.code ? 'active' : ''}" onclick="setFormLang('${lang.code}')">
+      <span class="lt-name">${escHtml(lang.name)}</span>
+      ${isSrc ? '<span class="lt-source">Source</span>' : `<span class="lt-cov ${covClass}">${cov.translated}/${cov.total}</span>`}
+    </button>`;
+  }).join('');
+}
+
+function setFormLang(code) {
+  state.activeFormLang = code;
+  renderFormLangStrip();
+  renderQuestionList();
+  renderQuestionEditor();
+  if (state.builderTab === 'simulator') renderSimulator();
+}
+
+// ============= TEMPLATE LOADER =============
+function loadTemplate(key) {
+  const tpl = formTemplates[key];
+  if (!tpl) return;
+  state.currentTemplate = key;
+  state.questions = JSON.parse(JSON.stringify(tpl.questions));
+  state.subscales = JSON.parse(JSON.stringify(tpl.subscales));
+  state.bands     = JSON.parse(JSON.stringify(tpl.bands));
+  state.selectedQuestionId = state.questions[0]?.id || null;
+  state.selectedSubscale   = Object.keys(state.subscales)[0] || null;
+  state.simAnswers = {};
+  state.activeFormLang = SOURCE_LANG;
+
+  applySampleI18n(key);
+
+  document.getElementById('builderTitle').textContent = tpl.name;
+  document.getElementById('builderSubtitle').textContent = tpl.info.replace(/<\/?code>/g, '').replace(/<[^>]+>/g, '');
+  document.getElementById('builderBannerText').innerHTML = `Loaded <strong>${tpl.name}</strong>. ${tpl.info}`;
+
+  renderFormLangStrip();
+  renderKpiStrip();
+  renderQuestionList();
+  renderQuestionEditor();
+  if (state.builderTab === 'scoring')   renderSubscaleList();
+  if (state.builderTab === 'bands')     renderBandSubscaleSelect();
+  if (state.builderTab === 'simulator') renderSimulator();
+}
+
+function renderTemplatePicker() {
+  const root = document.getElementById('templatePicker');
+  const entries = Object.entries(formTemplates);
+  root.innerHTML = entries.map(([k, t]) => `
+    <div class="tpl-chip ${state.currentTemplate === k ? 'active' : ''}" onclick="loadTemplate('${k}'); renderTemplatePicker();" title="${escHtml(t.name)}">
+      <span class="tpl-name">${escHtml(t.name)}</span>
+      <span class="tpl-count">${t.questions.length}</span>
+    </div>
+  `).join('');
+  const countEl = document.getElementById('templatePickerCount');
+  if (countEl) countEl.textContent = `${entries.length} templates`;
+  document.getElementById('navBuilderCount').textContent = entries.length;
+  document.getElementById('navPackageCount').textContent = state.packages.length;
+}
+
+// ============= KPI STRIP =============
+function computeScoreRange() {
+  const subs = getSubscaleNames();
+  if (subs.length === 0) return { range: '—', firstSub: null };
+  // For multi-subscale forms, show range of first subscale + suffix
+  const subName = subs[0];
+  const cfg = state.subscales[subName];
+  const items = state.questions.filter(q => q.isScored && q.subscale === subName);
+  if (items.length === 0) return { range: '—', firstSub: subName };
+  const minSum = items.reduce((acc, q) => q.options.length ? acc + Math.min(...q.options.map(o => o.score)) : acc, 0);
+  const maxSum = items.reduce((acc, q) => q.options.length ? acc + Math.max(...q.options.map(o => o.score)) : acc, 0);
+  let range = '—';
+  try {
+    if (cfg.calculationType === 'Sum') range = `${minSum}-${maxSum}`;
+    else if (cfg.calculationType === 'Average') range = `${(minSum/items.length).toFixed(1)}-${(maxSum/items.length).toFixed(1)}`;
+    else if (cfg.calculationType === 'Count') range = `0-${items.length}`;
+    else if (cfg.calculationType === 'Custom') {
+      const baseVars = (sum) => ({
+        [subName+'_Sum']: sum,
+        [subName+'_Average']: sum / items.length,
+        [subName+'_Count']: items.length,
+        [subName+'_Answered']: items.length
+      });
+      const r1 = evalFormula(cfg.customFormula, baseVars(minSum));
+      const r2 = evalFormula(cfg.customFormula, baseVars(maxSum));
+      const lo = Math.min(r1, r2), hi = Math.max(r1, r2);
+      range = `${Math.round(lo)}-${Math.round(hi)}`;
+    }
+  } catch (e) { range = '—'; }
+  return { range, firstSub: subName };
+}
+
+function renderKpiStrip() {
+  const root = document.getElementById('kpiStrip');
+  const total = state.questions.length;
+  const scored = state.questions.filter(q => q.isScored).length;
+  const subs = getSubscaleNames();
+  const subCount = subs.length;
+  const { range, firstSub } = computeScoreRange();
+  const directions = subs.map(s => state.subscales[s]?.directionality).filter(Boolean);
+  const uniqDir = Array.from(new Set(directions));
+  let dirLabel = '—', dirMeta = '';
+  if (uniqDir.length === 1) {
+    dirLabel = uniqDir[0] === 'HigherIsBetter' ? 'Higher = Better' : 'Higher = Worse';
+    dirMeta  = uniqDir[0] === 'HigherIsBetter' ? 'better outcome' : 'worse outcome';
+  } else if (uniqDir.length > 1) {
+    dirLabel = 'Mixed';
+    dirMeta = 'varies per subscale';
+  }
+  root.innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Items</div>
+      <div class="kpi-value">${total}</div>
+      <div class="kpi-meta"><strong>${scored}</strong> scored / ${total - scored} info</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Subscales</div>
+      <div class="kpi-value">${subCount}</div>
+      <div class="kpi-meta">${subs.slice(0, 2).join(', ')}${subs.length > 2 ? ` +${subs.length - 2}` : ''}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Score Range</div>
+      <div class="kpi-value mono">${range}</div>
+      <div class="kpi-meta">${firstSub || '—'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Direction</div>
+      <div class="kpi-value" style="font-size: 16px;">${dirLabel}</div>
+      <div class="kpi-meta">${dirMeta}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Status</div>
+      <div class="kpi-value" style="font-size: 16px;"><span class="status-pill status-green">Draft</span></div>
+      <div class="kpi-meta">unsaved changes</div>
+    </div>
+  `;
+}
+
+// ============= MODE / TAB SWITCHING =============
+function switchMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.sidebar .nav-item[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.getElementById('mode-builder').style.display = mode === 'builder' ? '' : 'none';
+  document.getElementById('mode-package').style.display = mode === 'package' ? '' : 'none';
+  document.getElementById('bcCurrent').textContent = mode === 'builder' ? 'Form Builder' : 'Package Master';
+}
+
+function switchBuilderTab(tab) {
+  state.builderTab = tab;
+  document.querySelectorAll('#mode-builder .tab-bar .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.bt === tab));
+  document.querySelectorAll('.bt-pane').forEach(p => p.style.display = 'none');
+  document.getElementById('bt-' + tab).style.display = '';
+  if (tab === 'scoring') renderSubscaleList();
+  if (tab === 'bands') renderBandSubscaleSelect();
+  if (tab === 'simulator') renderSimulator();
+}
+
+function switchPackageTab(tab) {
+  state.packageTab = tab;
+  document.querySelectorAll('#mode-package .tab-bar .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.pt === tab));
+  document.querySelectorAll('.pt-pane').forEach(p => p.style.display = 'none');
+  document.getElementById('pt-' + tab).style.display = '';
+  if (tab === 'sequence') renderSequenceTab();
+  if (tab === 'consent') renderConsentTab();
+}
+
+// ============= QUESTIONS TAB =============
+function renderQuestionList() {
+  const root = document.getElementById('questionList');
+  const lang = state.activeFormLang;
+  root.innerHTML = state.questions.map((q, i) => {
+    const txt = getQText(q, lang);
+    const fullyTranslated = isQFullyTranslated(q, lang);
+    const textTranslated = isQTextTranslated(q, lang);
+    return `<div class="row-item ${state.selectedQuestionId === q.id ? 'active' : ''}" onclick="selectQuestion('${q.id}')">
+      <div class="r-num">Q${String(i+1).padStart(2, '0')}</div>
+      <div class="r-text">${escHtml(txt)}${(lang !== SOURCE_LANG && !textTranslated) ? '<span class="untranslated-mark">FALLBACK</span>' : ''}</div>
+      <div class="r-meta">
+        ${q.isScored ? `<span class="badge badge-scored">SCORED</span> <span class="badge badge-subscale">${escHtml(q.subscale)}</span>` : `<span class="badge badge-info">INFO</span>`}
+        ${q.isReverseScored ? '<span class="badge badge-reverse">REVERSE</span>' : ''}
+        ${(lang !== SOURCE_LANG && !fullyTranslated) ? '<span class="badge badge-reverse">PARTIAL</span>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectQuestion(id) {
+  state.selectedQuestionId = id;
+  renderQuestionList();
+  renderQuestionEditor();
+}
+
+function renderQuestionEditor() {
+  const q = state.questions.find(x => x.id === state.selectedQuestionId);
+  if (!q) {
+    document.getElementById('questionEditorBody').innerHTML = '<p style="color: var(--ink-3); font-size: 12.5px;">Select a question from the list to edit.</p>';
+    return;
+  }
+  const lang = state.activeFormLang;
+  const isTranslating = lang !== SOURCE_LANG;
+  const langName = (state.languages.find(l => l.code === lang) || {}).name || lang;
+  const subscales = getSubscaleNames();
+  const t = (q.i18n && q.i18n[lang]) || { text: '', options: [] };
+
+  const banner = isTranslating
+    ? `<div class="i18n-banner">
+         <strong>Translating to ${escHtml(langName)}</strong> &mdash; only labels are editable.
+         Scores, subscale, scoring rules, and add/remove options remain in the source (English) view.
+       </div>` : '';
+
+  const textBlock = isTranslating
+    ? `<div class="field">
+         <label>Question Text (${escHtml(lang)})</label>
+         <div class="source-ref"><strong>EN:</strong> ${escHtml(q.text)}</div>
+         <input type="text" value="${escHtml(t.text || '')}" placeholder="Translation in ${escHtml(langName)}…" oninput="updateQI18nText('${q.id}', '${lang}', this.value)">
+       </div>`
+    : `<div class="field">
+         <label>Question Text</label>
+         <input type="text" value="${escHtml(q.text)}" oninput="updateQuestion('${q.id}', 'text', this.value)">
+       </div>`;
+
+  const optionsBlock = q.isScored ? (isTranslating ? `
+      <div class="field">
+        <label>Option Labels (${escHtml(lang)})</label>
+        <div class="options-list">
+          ${q.options.map((o, i) => {
+            const tr = (t.options && t.options[i]) || '';
+            return `<div class="opt-trans-row">
+              <div class="opt-ref"><strong>EN:</strong> ${escHtml(o.label)}</div>
+              <input type="text" value="${escHtml(tr)}" placeholder="Translation…" oninput="updateOptI18n('${q.id}', ${i}, '${lang}', this.value)">
+              <div class="score-locked" title="Score is language-independent">${o.score}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="help-text">Score values are language-independent. To add or remove options, switch to <strong>English (Source)</strong>.</div>
+      </div>
+    ` : `
+      <div class="field">
+        <label>Subscale / Dimension Group</label>
+        <input type="text" value="${escHtml(q.subscale)}" list="subscaleSuggestions" oninput="updateQuestion('${q.id}', 'subscale', this.value)">
+        <datalist id="subscaleSuggestions">${subscales.map(s => `<option value="${escHtml(s)}">`).join('')}</datalist>
+      </div>
+      <div class="field toggle">
+        <input type="checkbox" id="qRev_${q.id}" ${q.isReverseScored ? 'checked' : ''} onchange="updateQuestion('${q.id}', 'isReverseScored', this.checked)">
+        <label for="qRev_${q.id}">Reverse Scored (engine inverts on calc)</label>
+      </div>
+      <div class="field">
+        <label>Missing Data Rule</label>
+        <select onchange="updateQuestion('${q.id}', 'missingRule', this.value)">
+          <option value="Reject" ${q.missingRule === 'Reject' ? 'selected' : ''}>Reject Form</option>
+          <option value="AssignZero" ${q.missingRule === 'AssignZero' ? 'selected' : ''}>Assign 0</option>
+          <option value="ImputeAverage" ${q.missingRule === 'ImputeAverage' ? 'selected' : ''}>Impute Subscale Average</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Options &amp; Score Values</label>
+        <div class="options-list">
+          ${q.options.map((o, i) => `
+            <div class="option-row">
+              <input type="text" value="${escHtml(o.label)}" oninput="updateOption('${q.id}', ${i}, 'label', this.value)" placeholder="Option label">
+              <input type="number" value="${o.score}" oninput="updateOption('${q.id}', ${i}, 'score', this.value)" placeholder="Score">
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top: 8px; display: flex; gap: 6px;">
+          <button class="btn btn-sm" onclick="addOption('${q.id}')">+ Add Option</button>
+          <button class="btn btn-sm" onclick="removeLastOption('${q.id}')">Remove Last</button>
+        </div>
+      </div>
+    `) : (isTranslating ? '' : '<p style="color: var(--ink-3); font-size: 12px;">Question is informational; ignored by scoring engine.</p>');
+
+  const scoringToggle = isTranslating ? '' : `
+    <div class="field toggle">
+      <input type="checkbox" id="qScored_${q.id}" ${q.isScored ? 'checked' : ''} onchange="updateQuestion('${q.id}', 'isScored', this.checked)">
+      <label for="qScored_${q.id}">Enable Scoring (FR-01)</label>
+    </div>`;
+
+  const footerBtns = isTranslating
+    ? `<div style="margin-top: 16px; display: flex; gap: 8px;">
+         <button class="btn btn-primary" onclick="saveQuestion()">Save Translation</button>
+         <button class="btn btn-sm" onclick="setFormLang('${SOURCE_LANG}')">Back to Source</button>
+       </div>`
+    : `<div style="margin-top: 16px; display: flex; gap: 8px;">
+         <button class="btn btn-primary" onclick="saveQuestion()">Save</button>
+         <button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Delete Question</button>
+       </div>`;
+
+  document.getElementById('questionEditorBody').innerHTML = banner + textBlock + scoringToggle + optionsBlock + footerBtns;
+}
+
+function updateQuestion(id, key, val) {
+  const q = state.questions.find(x => x.id === id);
+  q[key] = val;
+  if (key === 'isScored' || key === 'isReverseScored') renderQuestionEditor();
+  renderQuestionList();
+  renderKpiStrip();
+}
+function updateOption(qid, i, key, val) {
+  const q = state.questions.find(x => x.id === qid);
+  q.options[i][key] = key === 'score' ? Number(val) : val;
+}
+function addOption(qid) {
+  const q = state.questions.find(x => x.id === qid);
+  q.options.push({ label: 'New option', score: q.options.length + 1 });
+  renderQuestionEditor();
+}
+function removeLastOption(qid) {
+  const q = state.questions.find(x => x.id === qid);
+  q.options.pop();
+  renderQuestionEditor();
+}
+function addQuestion() {
+  const id = uid();
+  state.questions.push({ id, text: 'New question', isScored: false, subscale: '', isReverseScored: false, missingRule: 'ImputeAverage', options: [] });
+  state.selectedQuestionId = id;
+  renderQuestionList();
+  renderQuestionEditor();
+  renderKpiStrip();
+}
+function deleteQuestion(id) {
+  if (!confirm('Delete this question?')) return;
+  state.questions = state.questions.filter(x => x.id !== id);
+  state.selectedQuestionId = state.questions[0]?.id || null;
+  renderQuestionList();
+  renderQuestionEditor();
+  renderKpiStrip();
+  toast('Question deleted');
+}
+function saveQuestion() { toast('Saved'); renderQuestionList(); renderKpiStrip(); }
+
+// ============= SCORING & LOGIC =============
+function renderSubscaleList() {
+  const subs = getSubscaleNames();
+  const root = document.getElementById('subscaleList');
+  if (subs.length === 0) {
+    root.innerHTML = '<p style="color: var(--ink-3); font-size: 12px;">No subscales yet. Enable scoring on questions first.</p>';
+    document.getElementById('subscaleEditorBody').innerHTML = '<p style="color: var(--ink-3); font-size: 12px;">Select a subscale to configure.</p>';
+    return;
+  }
+  if (!state.selectedSubscale || !subs.includes(state.selectedSubscale)) state.selectedSubscale = subs[0];
+  root.innerHTML = `<div class="row-list">${subs.map(s => {
+    const count = state.questions.filter(q => q.isScored && q.subscale === s).length;
+    const cfg = state.subscales[s];
+    return `<div class="row-item ${state.selectedSubscale === s ? 'active' : ''}" onclick="selectSubscale('${s}')">
+      <div class="r-text">${s}</div>
+      <div class="r-meta">
+        <span class="badge badge-info">${count} question${count!==1?'s':''}</span>
+        <span class="badge badge-scored">${cfg ? cfg.calculationType : 'Sum'}</span>
+        ${cfg && cfg.directionality === 'HigherIsBetter' ? '<span class="badge badge-subscale">↑ better</span>' : '<span class="badge badge-info">↑ worse</span>'}
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+  renderSubscaleEditor();
+}
+
+function selectSubscale(s) {
+  state.selectedSubscale = s;
+  renderSubscaleList();
+}
+
+function renderSubscaleEditor() {
+  const s = state.selectedSubscale;
+  if (!s) return;
+  if (!state.subscales[s]) state.subscales[s] = { calculationType: 'Sum', customFormula: '', minAnswersRequired: 1, directionality: 'HigherIsWorse' };
+  const cfg = state.subscales[s];
+  const items = state.questions.filter(q => q.isScored && q.subscale === s);
+  document.getElementById('subscaleEditorBody').innerHTML = `
+    <div class="field">
+      <label>Items in Subscale (${items.length})</label>
+      <div style="font-size: 12px; color: var(--ink-2); padding: 10px; background: var(--bg-subtle); border-radius: 8px; line-height: 1.6;">
+        ${items.map(i => state.questions.indexOf(i)).map(idx => `<strong>Q${idx+1}:</strong> ${escHtml(state.questions[idx].text)}`).join('<br>')}
+      </div>
+    </div>
+    <div class="field">
+      <label>Calculation Method (FR-02)</label>
+      <select onchange="updateSubscale('${s}', 'calculationType', this.value); renderSubscaleEditor(); renderKpiStrip();">
+        <option ${cfg.calculationType==='Sum'?'selected':''}>Sum</option>
+        <option ${cfg.calculationType==='Average'?'selected':''}>Average</option>
+        <option ${cfg.calculationType==='Count'?'selected':''}>Count</option>
+        <option ${cfg.calculationType==='Custom'?'selected':''}>Custom</option>
+      </select>
+    </div>
+    ${cfg.calculationType === 'Custom' ? `
+      <div class="field">
+        <label>Custom Formula (FR-03)</label>
+        <textarea oninput="updateSubscale('${s}', 'customFormula', this.value); renderKpiStrip();">${escHtml(cfg.customFormula)}</textarea>
+        <div class="help-text">Variables: <code>${s}_Sum</code>, <code>${s}_Average</code>, <code>${s}_Count</code>, <code>${s}_Answered</code> &mdash; or wrap in braces. Operators: + - * / ( ).</div>
+        <div style="margin-top: 6px;">
+          <button class="btn btn-sm" onclick="testFormula('${s}')">Test Formula with Dummy Values</button>
+        </div>
+      </div>
+    ` : ''}
+    <div class="field">
+      <label>Min Answers Required</label>
+      <input type="number" value="${cfg.minAnswersRequired}" oninput="updateSubscale('${s}', 'minAnswersRequired', Number(this.value))">
+      <div class="help-text">${items.length} total items. e.g., QuickDASH requires 10 of 11.</div>
+    </div>
+    <div class="field">
+      <label>Score Direction</label>
+      <select onchange="updateSubscale('${s}', 'directionality', this.value); renderKpiStrip();">
+        <option value="HigherIsWorse" ${cfg.directionality==='HigherIsWorse'?'selected':''}>Higher = Worse Outcome (Pain, QuickDASH)</option>
+        <option value="HigherIsBetter" ${cfg.directionality==='HigherIsBetter'?'selected':''}>Higher = Better Outcome (MSK-HQ, SF-36)</option>
+      </select>
+    </div>
+  `;
+}
+function updateSubscale(s, k, v) { state.subscales[s][k] = v; }
+function testFormula(s) {
+  const cfg = state.subscales[s];
+  try {
+    const result = evalFormula(cfg.customFormula, { [s+'_Sum']: 30, [s+'_Average']: 2.727, [s+'_Count']: 11, [s+'_Answered']: 11 });
+    alert('Test result with dummy values (Sum=30, Answered=11): ' + result);
+  } catch (e) { alert('Formula error: ' + e.message); }
+}
+
+// ============= INTERPRETATION BANDS =============
+function renderBandSubscaleSelect() {
+  const sel = document.getElementById('bandSubscaleSelect');
+  const subs = getSubscaleNames();
+  sel.innerHTML = subs.map(s => `<option value="${s}" ${s===state.selectedSubscale?'selected':''}>${s}</option>`).join('');
+  if (!state.selectedSubscale && subs[0]) state.selectedSubscale = subs[0];
+  renderBandsTable();
+}
+function renderBandsTable() {
+  const sel = document.getElementById('bandSubscaleSelect');
+  const s = sel.value || state.selectedSubscale;
+  if (!s) return;
+  state.selectedSubscale = s;
+  if (!state.bands[s]) state.bands[s] = [];
+  const tbody = document.getElementById('bandsTbody');
+  tbody.innerHTML = state.bands[s].map((b, i) => `
+    <tr>
+      <td><input type="number" value="${b.min}" oninput="updateBand('${s}', ${i}, 'min', Number(this.value))" style="width: 70px;"></td>
+      <td><input type="number" value="${b.max}" oninput="updateBand('${s}', ${i}, 'max', Number(this.value))" style="width: 70px;"></td>
+      <td><input type="text" value="${escHtml(b.label)}" oninput="updateBand('${s}', ${i}, 'label', this.value)" style="width: 100%;"></td>
+      <td>
+        <select onchange="updateBand('${s}', ${i}, 'severity', Number(this.value))" style="min-width: 130px;">
+          <option value="1" ${b.severity===1?'selected':''}>Green (1)</option>
+          <option value="2" ${b.severity===2?'selected':''}>Amber (2)</option>
+          <option value="3" ${b.severity===3?'selected':''}>Orange (3)</option>
+          <option value="4" ${b.severity===4?'selected':''}>Red (4)</option>
+          <option value="5" ${b.severity===5?'selected':''}>Black (5)</option>
+        </select>
+      </td>
+      <td><input type="text" value="${escHtml(b.text)}" oninput="updateBand('${s}', ${i}, 'text', this.value)" style="width: 100%;"></td>
+      <td><button class="btn btn-danger btn-sm btn-icon" onclick="removeBand('${s}', ${i})">×</button></td>
+    </tr>
+  `).join('');
+}
+function updateBand(s, i, k, v) { state.bands[s][i][k] = v; }
+function addBand() {
+  const s = state.selectedSubscale;
+  if (!s) { alert('Select a subscale first.'); return; }
+  if (!state.bands[s]) state.bands[s] = [];
+  state.bands[s].push({ min: 0, max: 100, label: 'New band', severity: 1, text: '' });
+  renderBandsTable();
+}
+function removeBand(s, i) { state.bands[s].splice(i, 1); renderBandsTable(); }
+
+// ============= SIMULATOR =============
+function renderSimulator() {
+  const inputsRoot = document.getElementById('simInputs');
+  const scored = state.questions.filter(q => q.isScored);
+  const lang = state.activeFormLang;
+  const langName = (state.languages.find(l => l.code === lang) || {}).name || lang;
+  const previewBanner = lang !== SOURCE_LANG
+    ? `<div class="i18n-banner" style="margin-bottom: 12px;">Patient preview in <strong>${escHtml(langName)}</strong>. Untranslated items fall back to source.</div>`
+    : '';
+  inputsRoot.innerHTML = previewBanner + scored.map((q) => {
+    const idx = state.questions.indexOf(q);
+    const qText = getQText(q, lang);
+    const fallback = (lang !== SOURCE_LANG && !isQTextTranslated(q, lang)) ? '<span class="untranslated-mark">FALLBACK</span>' : '';
+    return `<div class="field">
+      <label>Q${idx+1}: ${escHtml(qText)}${fallback}</label>
+      <select onchange="onSimInput('${q.id}', this.value)">
+        <option value="">— Not answered —</option>
+        ${q.options.map((o, oi) => {
+          const oLabel = getOptLabel(q, oi, lang);
+          return `<option value="${o.score}" ${state.simAnswers[q.id]==o.score?'selected':''}>${escHtml(oLabel)} (${o.score})</option>`;
+        }).join('')}
+      </select>
+    </div>`;
+  }).join('');
+  recomputeSim();
+}
+
+function onSimInput(qid, val) {
+  if (val === '') delete state.simAnswers[qid];
+  else state.simAnswers[qid] = Number(val);
+  recomputeSim();
+}
+
+function presetFill(mode) {
+  state.simAnswers = {};
+  state.questions.filter(q => q.isScored).forEach(q => {
+    if (q.options.length === 0) return;
+    if (mode === 'random') state.simAnswers[q.id] = q.options[Math.floor(Math.random()*q.options.length)].score;
+    else if (mode === 'min') state.simAnswers[q.id] = Math.min(...q.options.map(o => o.score));
+    else if (mode === 'max') state.simAnswers[q.id] = Math.max(...q.options.map(o => o.score));
+  });
+  renderSimulator();
+}
+
+function recomputeSim() {
+  const subs = getSubscaleNames();
+  const stepsRoot = document.getElementById('simSteps');
+  const resultsRoot = document.getElementById('simResults');
+  let stepsHTML = '';
+
+  const rawRows = state.questions.filter(q => q.isScored).map(q => {
+    const ans = state.simAnswers[q.id];
+    const opt = ans !== undefined ? q.options.find(o => o.score == ans) : null;
+    return `${q.id}: ${opt ? opt.label + ' = ' + ans : '(blank)'}`;
+  }).join('\n');
+  stepsHTML += `<div class="step"><div class="step-title"><span class="step-num">01</span>Raw Answers</div><pre>${escHtml(rawRows)}</pre></div>`;
+
+  const reverseQs = state.questions.filter(q => q.isScored && q.isReverseScored);
+  if (reverseQs.length > 0) {
+    const lines = reverseQs.map(q => {
+      const ans = state.simAnswers[q.id];
+      if (ans === undefined) return `${q.id}: (blank)`;
+      const max = Math.max(...q.options.map(o => o.score));
+      const min = Math.min(...q.options.map(o => o.score));
+      const reversed = (max + min) - ans;
+      return `${q.id}: ${ans} reversed to ${reversed}  // (${max}+${min}) - ${ans}`;
+    }).join('\n');
+    stepsHTML += `<div class="step"><div class="step-title"><span class="step-num">02</span>Reverse Score Application</div><pre>${escHtml(lines)}</pre></div>`;
+  } else {
+    stepsHTML += `<div class="step"><div class="step-title"><span class="step-num">02</span>Reverse Score</div><pre>(none — no reverse-scored questions)</pre></div>`;
+  }
+
+  const subscaleResults = {};
+  subs.forEach(s => {
+    const items = state.questions.filter(q => q.isScored && q.subscale === s);
+    const answeredItems = items.filter(q => state.simAnswers[q.id] !== undefined);
+    let sum = 0, count = answeredItems.length, total = items.length;
+    answeredItems.forEach(q => {
+      let v = state.simAnswers[q.id];
+      if (q.isReverseScored) {
+        const max = Math.max(...q.options.map(o => o.score));
+        const min = Math.min(...q.options.map(o => o.score));
+        v = (max + min) - v;
+      }
+      sum += v;
+    });
+    const avg = count > 0 ? (sum / count) : 0;
+    subscaleResults[s] = { sum, count, total, avg };
+  });
+
+  const groupRows = subs.map(s => {
+    const r = subscaleResults[s];
+    return `${s}: Sum=${r.sum}, Count=${r.count}/${r.total}, Average=${r.avg.toFixed(3)}`;
+  }).join('\n');
+  stepsHTML += `<div class="step"><div class="step-title"><span class="step-num">03</span>Group by Subscale</div><pre>${escHtml(groupRows)}</pre></div>`;
+
+  let formulaLines = '';
+  subs.forEach(s => {
+    const cfg = state.subscales[s];
+    const r = subscaleResults[s];
+    if (!cfg) return;
+    if (r.count < cfg.minAnswersRequired) {
+      formulaLines += `${s}: Incomplete - ${r.count} answered, need ${cfg.minAnswersRequired}\n`;
+      subscaleResults[s].finalScore = null;
+      subscaleResults[s].status = 'Incomplete';
+      return;
+    }
+    let final = 0;
+    let formulaText = '';
+    try {
+      if (cfg.calculationType === 'Sum') { final = r.sum; formulaText = `Sum = ${r.sum}`; }
+      else if (cfg.calculationType === 'Average') { final = r.avg; formulaText = `Average = ${r.sum}/${r.count} = ${r.avg.toFixed(3)}`; }
+      else if (cfg.calculationType === 'Count') { final = r.count; formulaText = `Count = ${r.count}`; }
+      else if (cfg.calculationType === 'Custom') {
+        const vars = { [s+'_Sum']: r.sum, [s+'_Average']: r.avg, [s+'_Count']: r.count, [s+'_Answered']: r.count };
+        final = evalFormula(cfg.customFormula, vars);
+        let substituted = cfg.customFormula;
+        Object.keys(vars).forEach(k => { substituted = substituted.split(k).join(vars[k]); });
+        substituted = substituted.replace(/\{|\}/g, '');
+        formulaText = `Formula: ${cfg.customFormula}\nSubstituted: ${substituted}\nResult: ${typeof final === 'number' ? final.toFixed(2) : final}`;
+      }
+      subscaleResults[s].finalScore = final;
+      subscaleResults[s].status = 'OK';
+      formulaLines += `${s}:\n  ${formulaText.split('\n').join('\n  ')}\n`;
+    } catch (e) {
+      formulaLines += `${s}: ERROR - ${e.message}\n`;
+      subscaleResults[s].finalScore = null;
+      subscaleResults[s].status = 'Error';
+    }
+  });
+  stepsHTML += `<div class="step"><div class="step-title"><span class="step-num">04</span>Apply Formula</div><pre>${escHtml(formulaLines)}</pre></div>`;
+
+  let bandLines = '';
+  subs.forEach(s => {
+    const r = subscaleResults[s];
+    if (r.finalScore === null) { bandLines += `${s}: ${r.status} - no band match\n`; return; }
+    const band = (state.bands[s] || []).find(b => r.finalScore >= b.min && r.finalScore <= b.max);
+    if (band) {
+      bandLines += `${s}: score ${r.finalScore.toFixed(2)} matches "${band.label}" (severity ${band.severity})\n`;
+      subscaleResults[s].band = band;
+    } else {
+      bandLines += `${s}: score ${r.finalScore.toFixed(2)} - OUT OF RANGE\n`;
+    }
+  });
+  stepsHTML += `<div class="step"><div class="step-title"><span class="step-num">05</span>Match Interpretation Band</div><pre>${escHtml(bandLines)}</pre></div>`;
+  stepsRoot.innerHTML = stepsHTML;
+
+  const resultsHTML = subs.map(s => {
+    const r = subscaleResults[s];
+    if (r.status === 'Incomplete') {
+      return `<div class="result-card"><div class="r-label">${s}</div><div style="color: #A67420; font-weight:600; font-size: 14px;">Incomplete</div><div class="r-text">${r.count}/${r.total} answered</div></div>`;
+    }
+    if (r.finalScore === null) {
+      return `<div class="result-card"><div class="r-label">${s}</div><div style="color: var(--red); font-weight:600; font-size: 14px;">Error</div><div class="r-text">formula error</div></div>`;
+    }
+    const band = r.band;
+    return `<div class="result-card matched">
+      <div class="r-label">${s}</div>
+      <div class="r-score">${typeof r.finalScore === 'number' ? r.finalScore.toFixed(2) : r.finalScore}</div>
+      ${band ? `<div class="r-band-line"><span class="sev-pill sev-${band.severity}">${escHtml(band.label)}</span></div>
+      <div class="r-text">${escHtml(band.text)}</div>` : '<div class="r-text" style="color: var(--ink-3);">No band matches this score.</div>'}
+    </div>`;
+  }).join('');
+  resultsRoot.innerHTML = resultsHTML || '<p style="color: var(--ink-3); font-size: 12px;">No subscales configured.</p>';
+}
+
+function evalFormula(formula, vars) {
+  let expr = formula;
+  const keys = Object.keys(vars).sort((a, b) => b.length - a.length);
+  keys.forEach(k => {
+    expr = expr.split('{' + k + '}').join('(' + vars[k] + ')');
+    expr = expr.split(k).join('(' + vars[k] + ')');
+  });
+  if (!/^[\d\s\+\-\*\/\(\)\.eE]+$/.test(expr)) throw new Error('Invalid characters in formula: ' + expr);
+  const fn = new Function('return ' + expr);
+  return fn();
+}
+
+// ============= PACKAGE MASTER =============
+function renderPackageList() {
+  const root = document.getElementById('packageList');
+  root.innerHTML = state.packages.map(p => `
+    <div class="package-card ${state.selectedPackageId === p.id ? 'active' : ''}" onclick="selectPackage('${p.id}')">
+      <div class="pkg-name">${escHtml(p.name)}</div>
+      <div class="pkg-desc">${escHtml(p.description)}</div>
+      <div class="pkg-badges">
+        <span class="status-pill ${p.status === 'Active' ? 'status-green' : 'status-amber'}">${p.status}</span>
+        <span class="badge badge-info">${p.steps.length} forms</span>
+        <span class="badge badge-info">expiry ${p.expiryHours}h</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectPackage(id) {
+  state.selectedPackageId = id;
+  renderPackageList();
+  renderPackageEditor();
+}
+
+function renderPackageEditor() {
+  const p = state.packages.find(x => x.id === state.selectedPackageId);
+  if (!p) return;
+  document.getElementById('packageEditorBody').innerHTML = `
+    <div class="field"><label>Package Name</label><input type="text" value="${escHtml(p.name)}" oninput="updatePackage('${p.id}', 'name', this.value)"></div>
+    <div class="field"><label>Description</label><textarea class="prose" oninput="updatePackage('${p.id}', 'description', this.value)">${escHtml(p.description)}</textarea></div>
+    <div class="field"><label>Status</label>
+      <select onchange="updatePackage('${p.id}', 'status', this.value)">
+        <option ${p.status==='Active'?'selected':''}>Active</option>
+        <option ${p.status==='Inactive'?'selected':''}>Inactive</option>
+      </select>
+    </div>
+    <div class="field"><label>Magic Link Expiry (hours)</label><input type="number" value="${p.expiryHours}" oninput="updatePackage('${p.id}', 'expiryHours', Number(this.value))"></div>
+    <div class="field"><label>Job Demands (FR-21 input for AI Job Match)</label><textarea class="prose" oninput="updatePackage('${p.id}', 'jobDemands', this.value)">${escHtml(p.jobDemands || '')}</textarea>
+      <div class="help-text">Used by AI to match patient capability vs job requirements. e.g., "Lifting up to 25kg, prolonged standing".</div>
+    </div>
+    <div class="field"><label>Forms in Package</label>
+      <div style="font-size: 12px; padding: 10px; background: var(--bg-subtle); border-radius: 8px; line-height: 1.7; color: var(--ink-2);">
+        ${p.steps.map((s, i) => {
+          const f = state.availableForms.find(x => x.id === s);
+          return `<strong>${i+1}.</strong> ${f ? escHtml(f.name) : escHtml(s)}`;
+        }).join('<br>')}
+      </div>
+      <div class="help-text">Manage order &amp; conditional logic in the "Form Sequence" tab.</div>
+    </div>
+    <div style="margin-top: 16px; display: flex; gap: 8px;">
+      <button class="btn btn-primary" onclick="toast('Package saved')">Save</button>
+      <button class="btn btn-danger btn-sm" onclick="deletePackage('${p.id}')">Delete</button>
+    </div>
+  `;
+}
+function updatePackage(id, k, v) { state.packages.find(p => p.id === id)[k] = v; renderPackageList(); }
+function addPackage() {
+  const id = uid();
+  state.packages.push({ id, name: 'New Package', description: '', status: 'Inactive', expiryHours: 72, jobDemands: '', steps: [] });
+  if (!state.consentText[id]) state.consentText[id] = { id: { status: 'Draft', text: '' }, en: { status: 'Draft', text: '' }, zh: { status: 'Draft', text: '' }, ja: { status: 'Draft', text: '' } };
+  state.selectedPackageId = id;
+  renderPackageList();
+  renderPackageEditor();
+  document.getElementById('navPackageCount').textContent = state.packages.length;
+}
+function deletePackage(id) {
+  if (!confirm('Delete this package?')) return;
+  state.packages = state.packages.filter(p => p.id !== id);
+  state.selectedPackageId = null;
+  renderPackageList();
+  document.getElementById('packageEditorBody').innerHTML = '<p style="color: var(--ink-3); font-size: 12.5px;">Select a package to edit.</p>';
+  document.getElementById('navPackageCount').textContent = state.packages.length;
+  toast('Package deleted');
+}
+
+// ============= FORM SEQUENCE (Drag & Drop) =============
+function renderSequenceTab() {
+  if (!state.selectedPackageId && state.packages[0]) state.selectedPackageId = state.packages[0].id;
+  const p = state.packages.find(x => x.id === state.selectedPackageId);
+  if (!p) {
+    document.getElementById('seqPackageName').textContent = '(no package selected)';
+    return;
+  }
+  document.getElementById('seqPackageName').textContent = p.name;
+  const seqRoot = document.getElementById('sequenceList');
+  seqRoot.innerHTML = p.steps.map((sid, i) => {
+    const f = state.availableForms.find(x => x.id === sid);
+    return `<div class="draggable" draggable="true" data-step="${sid}" data-idx="${i}"
+      ondragstart="dragSeqStart(event)" ondragover="dragSeqOver(event)" ondrop="dragSeqDrop(event)" ondragend="dragSeqEnd(event)">
+      <span class="drag-handle">::</span>
+      <span class="drag-num">${i+1}</span>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-weight: 600; font-size: 13px; color: var(--aido-navy);">${escHtml(f ? f.name : sid)}</div>
+        <div style="font-size: 11px; color: var(--ink-3);">${escHtml(f ? f.desc : '')}</div>
+      </div>
+      <button class="btn btn-sm" onclick="configureStep('${sid}', ${i})">⚙ Config</button>
+      <button class="btn btn-danger btn-sm btn-icon" onclick="removeFromSequence(${i})">×</button>
+    </div>`;
+  }).join('');
+  if (p.steps.length === 0) seqRoot.innerHTML = '<p style="color: var(--ink-3); font-size: 12px;">No forms yet. Drag from Available Forms.</p>';
+
+  const availRoot = document.getElementById('availableForms');
+  availRoot.innerHTML = state.availableForms.filter(f => !p.steps.includes(f.id)).map(f => `
+    <div class="form-pool-item" draggable="true" data-formid="${f.id}" ondragstart="dragFormStart(event)">
+      <div style="font-weight: 600; font-size: 13px; color: var(--aido-navy);">${escHtml(f.name)}</div>
+      <div style="font-size: 11px; color: var(--ink-3); margin-bottom: 6px;">${escHtml(f.desc)}</div>
+      <button class="btn btn-primary btn-sm" onclick="addFormToPackage('${f.id}')">+ Add</button>
+    </div>
+  `).join('');
+}
+
+let draggedStep = null;
+let draggedForm = null;
+function dragSeqStart(e) { draggedStep = e.target.dataset.step; e.target.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; }
+function dragSeqOver(e) { e.preventDefault(); }
+function dragSeqDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const targetStep = e.currentTarget.dataset.step;
+  if (!draggedStep || draggedStep === targetStep) return;
+  const p = state.packages.find(x => x.id === state.selectedPackageId);
+  const fromIdx = p.steps.indexOf(draggedStep);
+  const toIdx = p.steps.indexOf(targetStep);
+  p.steps.splice(fromIdx, 1);
+  p.steps.splice(toIdx, 0, draggedStep);
+  renderSequenceTab();
+  toast('Reordered');
+}
+function dragSeqEnd(e) { e.target.classList.remove('dragging'); draggedStep = null; }
+function dragFormStart(e) { draggedForm = e.target.dataset.formid; e.dataTransfer.effectAllowed = 'copy'; }
+function dropToSequence(e) {
+  e.preventDefault();
+  if (!draggedForm) return;
+  addFormToPackage(draggedForm);
+  draggedForm = null;
+}
+function addFormToPackage(fid) {
+  const p = state.packages.find(x => x.id === state.selectedPackageId);
+  if (!p.steps.includes(fid)) p.steps.push(fid);
+  renderSequenceTab();
+  renderPackageList();
+  toast('Form added to sequence');
+}
+function removeFromSequence(idx) {
+  const p = state.packages.find(x => x.id === state.selectedPackageId);
+  p.steps.splice(idx, 1);
+  renderSequenceTab();
+  renderPackageList();
+}
+function configureStep(sid, idx) {
+  const f = state.availableForms.find(x => x.id === sid);
+  alert(`Step Configuration (FR-13)\n\nForm: ${f ? f.name : sid}\nPosition: ${idx+1}\n\nIn the real product, this opens a modal with:\n- Required toggle\n- Strict Sequencing toggle\n- Conditional Logic builder (IF previous question = X THEN show this form)\n- Operator: =, !=, <, >, contains\n- AND/OR multi-condition\n\n(Prototype shows placeholder.)`);
+}
+
+// ============= CONSENT MULTI-LANGUAGE =============
+function renderConsentTab() {
+  if (!state.selectedPackageId && state.packages[0]) state.selectedPackageId = state.packages[0].id;
+  const pid = state.selectedPackageId;
+  if (!pid) return;
+  if (!state.consentText[pid]) state.consentText[pid] = { id: { status: 'Draft', text: '' }, en: { status: 'Draft', text: '' } };
+
+  const p = state.packages.find(x => x.id === pid);
+  const tabsRoot = document.getElementById('langTabs');
+  tabsRoot.innerHTML = `<div style="margin-right: 14px; font-size: 12px; color: var(--ink-2); padding: 8px 0;">Package: <strong style="color: var(--aido-navy);">${escHtml(p.name)}</strong></div>` +
+    state.languages.map(lang => {
+      const data = state.consentText[pid][lang.code] || { status: 'Draft', text: '' };
+      return `<button class="lang-tab ${state.selectedLang === lang.code ? 'active' : ''}" onclick="selectLang('${lang.code}')">
+        ${lang.name} ${lang.required ? '<span style="color: var(--red);">*</span>' : ''}
+        <span class="status ${data.status === 'Published' ? 'published' : 'draft'}">${data.status}</span>
+      </button>`;
+    }).join('');
+
+  const data = state.consentText[pid][state.selectedLang] || { status: 'Draft', text: '' };
+  document.getElementById('consentEditor').innerHTML = `
+    <div class="field">
+      <label>Consent Text (${state.selectedLang}) — Markdown supported</label>
+      <textarea class="prose" style="min-height: 200px;" oninput="updateConsentText('${pid}', '${state.selectedLang}', this.value)">${escHtml(data.text)}</textarea>
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select onchange="updateConsentStatus('${pid}', '${state.selectedLang}', this.value)">
+        <option ${data.status==='Draft'?'selected':''}>Draft</option>
+        <option ${data.status==='Published'?'selected':''}>Published</option>
+      </select>
+      <div class="help-text">Only Published languages appear in the patient portal language picker. Bahasa Indonesia &amp; English are required.</div>
+    </div>
+    <div style="margin-top: 14px;">
+      <div class="card-section-label">Patient Portal Preview</div>
+      <div style="background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; font-size: 13px; line-height: 1.65; color: var(--ink); box-shadow: 0 1px 3px rgba(18,32,95,0.04);">
+        ${data.text ? escHtml(data.text).replace(/\n/g, '<br>') : '<em style="color: var(--ink-3);">No consent text yet.</em>'}
+      </div>
+    </div>
+  `;
+}
+function selectLang(code) { state.selectedLang = code; renderConsentTab(); }
+function updateConsentText(pid, lang, val) {
+  if (!state.consentText[pid][lang]) state.consentText[pid][lang] = { status: 'Draft', text: '' };
+  state.consentText[pid][lang].text = val;
+  const data = state.consentText[pid][lang];
+  const preview = document.querySelector('#consentEditor > div:last-child > div:last-child');
+  if (preview) preview.innerHTML = data.text ? escHtml(data.text).replace(/\n/g, '<br>') : '<em style="color: var(--ink-3);">No consent text yet.</em>';
+}
+function updateConsentStatus(pid, lang, val) {
+  if (!state.consentText[pid][lang]) state.consentText[pid][lang] = { status: 'Draft', text: '' };
+  state.consentText[pid][lang].status = val;
+  renderConsentTab();
+}
+
+// ============= INIT =============
+renderTemplatePicker();
+loadTemplate('quickdash');
+renderPackageList();
+renderSequenceTab();
+</script>
+
+</body>
+</html>
